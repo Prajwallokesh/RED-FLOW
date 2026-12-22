@@ -1,0 +1,331 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ==============================================================================
+% VTU (2022 SCHEME) & STRICT TIMES NEW ROMAN TYPOGRAPHY CONFIGURATION (XELATEX)
+% ==============================================================================
+% Page setup per VTU Guidelines:
+%   - Paper:        A4 (210 x 297 mm), one-sided
+%   - Margins:      Left = 1.25 in, Right = 1.0 in, Top = 0.75 in, Bottom = 0.75 in
+%   - Spacing:      1.5 line spacing (\linespread{1.25} on 12pt => ~18pt leading)
+%   - Font Family:  Genuine Microsoft Times New Roman across all text, headings,
+%                   captions, tables, inline technical identifiers, and diagrams
+%   - Typography:   Chapter title 18pt (label 16pt), Section 16pt, Subsection 14pt,
+%                   Body 12pt justified
+\usepackage[no-math]{fontspec}
+\defaultfontfeatures{
+  Path = ./fonts/,
+  BoldFont = timesbd.ttf,
+  ItalicFont = timesi.ttf,
+  BoldItalicFont = timesbi.ttf
+}
+\setmainfont{times.ttf}[Ligatures=TeX]
+\setsansfont{times.ttf}[Ligatures=TeX]
+\setmonofont{times.ttf}
+
+\usepackage[a4paper, left=1.25in, right=1in, top=0.75in, bottom=0.75in, headheight=14pt, headsep=24pt, footskip=29pt]{geometry}
+\linespread{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\frenchspacing
+\raggedbottom
+\tolerance=1414
+\emergencystretch=3em
+\hbadness=1414
+\clubpenalty=10000
+\widowpenalty=10000
+
+\usepackage{graphicx}
+\graphicspath{{./figures/}}
+
+\usepackage{xcolor}
+\definecolor{prepaiBlue}{RGB}{24,76,150} % #184c96 (Cover title accent)
+\definecolor{rfNavy}{RGB}{20,45,88}      % Deep slate accent for vector diagrams
+\definecolor{rfBlue}{RGB}{30,95,165}
+\definecolor{rfGreen}{RGB}{26,115,62}
+\definecolor{rfOrange}{RGB}{186,98,22}
+\definecolor{rfPurple}{RGB}{102,48,146}
+\definecolor{rfRed}{RGB}{176,34,34}
+\definecolor{lstKw}{HTML}{EC008C}
+\definecolor{lstCom}{HTML}{009900}
+\definecolor{lstStr}{HTML}{9400D1}
+\definecolor{lstNum}{HTML}{808080}
+\definecolor{lstBg}{rgb}{0.97,0.97,0.98}
+
+\usepackage{amsmath, amsfonts, amssymb}
+% Route math digits & Latin characters to Times New Roman while retaining math operators
+\DeclareSymbolFont{TNRops}{TU}{\rmdefault}{m}{n}
+\SetSymbolFont{TNRops}{bold}{TU}{\rmdefault}{b}{n}
+\DeclareSymbolFont{TNRit}{TU}{\rmdefault}{m}{it}
+\DeclareMathAlphabet{\mathrm}{TU}{\rmdefault}{m}{n}
+\DeclareMathAlphabet{\mathit}{TU}{\rmdefault}{m}{it}
+\DeclareMathAlphabet{\mathbf}{TU}{\rmdefault}{b}{n}
+\DeclareMathSymbol{0}{\mathalpha}{TNRops}{`0}
+\DeclareMathSymbol{1}{\mathalpha}{TNRops}{`1}
+\DeclareMathSymbol{2}{\mathalpha}{TNRops}{`2}
+\DeclareMathSymbol{3}{\mathalpha}{TNRops}{`3}
+\DeclareMathSymbol{4}{\mathalpha}{TNRops}{`4}
+\DeclareMathSymbol{5}{\mathalpha}{TNRops}{`5}
+\DeclareMathSymbol{6}{\mathalpha}{TNRops}{`6}
+\DeclareMathSymbol{7}{\mathalpha}{TNRops}{`7}
+\DeclareMathSymbol{8}{\mathalpha}{TNRops}{`8}
+\DeclareMathSymbol{9}{\mathalpha}{TNRops}{`9}
+\DeclareMathSymbol{=}{\mathrel}{TNRops}{`=}
+\DeclareMathSymbol{+}{\mathbin}{TNRops}{`+}
+\DeclareMathSymbol{(}{\mathopen}{TNRops}{`(}
+\DeclareMathSymbol{)}{\mathclose}{TNRops}{`)}
+\DeclareMathSymbol{[}{\mathopen}{TNRops}{`[}
+\DeclareMathSymbol{]}{\mathclose}{TNRops}{`]}
+\DeclareMathSymbol{,}{\mathpunct}{TNRops}{`,}
+\DeclareMathSymbol{.}{\mathord}{TNRops}{`.}
+\DeclareMathSymbol{/}{\mathord}{TNRops}{`/}
+\DeclareMathSymbol{a}{\mathalpha}{TNRit}{`a}
+\DeclareMathSymbol{b}{\mathalpha}{TNRit}{`b}
+\DeclareMathSymbol{c}{\mathalpha}{TNRit}{`c}
+\DeclareMathSymbol{d}{\mathalpha}{TNRit}{`d}
+\DeclareMathSymbol{e}{\mathalpha}{TNRit}{`e}
+\DeclareMathSymbol{f}{\mathalpha}{TNRit}{`f}
+\DeclareMathSymbol{g}{\mathalpha}{TNRit}{`g}
+\DeclareMathSymbol{h}{\mathalpha}{TNRit}{`h}
+\DeclareMathSymbol{i}{\mathalpha}{TNRit}{`i}
+\DeclareMathSymbol{j}{\mathalpha}{TNRit}{`j}
+\DeclareMathSymbol{k}{\mathalpha}{TNRit}{`k}
+\DeclareMathSymbol{l}{\mathalpha}{TNRit}{`l}
+\DeclareMathSymbol{m}{\mathalpha}{TNRit}{`m}
+\DeclareMathSymbol{n}{\mathalpha}{TNRit}{`n}
+\DeclareMathSymbol{o}{\mathalpha}{TNRit}{`o}
+\DeclareMathSymbol{p}{\mathalpha}{TNRit}{`p}
+\DeclareMathSymbol{q}{\mathalpha}{TNRit}{`q}
+\DeclareMathSymbol{r}{\mathalpha}{TNRit}{`r}
+\DeclareMathSymbol{s}{\mathalpha}{TNRit}{`s}
+\DeclareMathSymbol{t}{\mathalpha}{TNRit}{`t}
+\DeclareMathSymbol{u}{\mathalpha}{TNRit}{`u}
+\DeclareMathSymbol{v}{\mathalpha}{TNRit}{`v}
+\DeclareMathSymbol{w}{\mathalpha}{TNRit}{`w}
+\DeclareMathSymbol{x}{\mathalpha}{TNRit}{`x}
+\DeclareMathSymbol{y}{\mathalpha}{TNRit}{`y}
+\DeclareMathSymbol{z}{\mathalpha}{TNRit}{`z}
+\DeclareMathSymbol{A}{\mathalpha}{TNRit}{`A}
+\DeclareMathSymbol{B}{\mathalpha}{TNRit}{`B}
+\DeclareMathSymbol{C}{\mathalpha}{TNRit}{`C}
+\DeclareMathSymbol{D}{\mathalpha}{TNRit}{`D}
+\DeclareMathSymbol{E}{\mathalpha}{TNRit}{`E}
+\DeclareMathSymbol{F}{\mathalpha}{TNRit}{`F}
+\DeclareMathSymbol{G}{\mathalpha}{TNRit}{`G}
+\DeclareMathSymbol{H}{\mathalpha}{TNRit}{`H}
+\DeclareMathSymbol{I}{\mathalpha}{TNRit}{`I}
+\DeclareMathSymbol{J}{\mathalpha}{TNRit}{`J}
+\DeclareMathSymbol{K}{\mathalpha}{TNRit}{`K}
+\DeclareMathSymbol{L}{\mathalpha}{TNRit}{`L}
+\DeclareMathSymbol{M}{\mathalpha}{TNRit}{`M}
+\DeclareMathSymbol{N}{\mathalpha}{TNRit}{`N}
+\DeclareMathSymbol{O}{\mathalpha}{TNRit}{`O}
+\DeclareMathSymbol{P}{\mathalpha}{TNRit}{`P}
+\DeclareMathSymbol{Q}{\mathalpha}{TNRit}{`Q}
+\DeclareMathSymbol{R}{\mathalpha}{TNRit}{`R}
+\DeclareMathSymbol{S}{\mathalpha}{TNRit}{`S}
+\DeclareMathSymbol{T}{\mathalpha}{TNRit}{`T}
+\DeclareMathSymbol{U}{\mathalpha}{TNRit}{`U}
+\DeclareMathSymbol{V}{\mathalpha}{TNRit}{`V}
+\DeclareMathSymbol{W}{\mathalpha}{TNRit}{`W}
+\DeclareMathSymbol{X}{\mathalpha}{TNRit}{`X}
+\DeclareMathSymbol{Y}{\mathalpha}{TNRit}{`Y}
+\DeclareMathSymbol{Z}{\mathalpha}{TNRit}{`Z}
+
+\usepackage{tabularx, longtable, array, multirow, calc}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.25}
+
+\usepackage{float}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=28pt, labelwidth=14pt, labelsep=6pt, align=left, itemsep=3pt, parsep=0pt, topsep=2pt, partopsep=0pt, before={\interlinepenalty=10000}}
+\setlist[enumerate]{leftmargin=28pt, labelwidth=14pt, labelsep=6pt, align=left, itemsep=3pt, parsep=0pt, topsep=2pt, partopsep=0pt, before={\interlinepenalty=10000}}
+
+% Regular (non-bold) centered black captions per PrepAI reference layout
+\usepackage{caption}
+\captionsetup{font={normalsize}, labelfont={color=black}, textfont={color=black}, labelsep=colon, justification=centering, skip=6pt}
+
+% Strict VTU & PrepAI-Aligned Chapter & Section Heading Styling (Pure Black Times New Roman)
+% Note: etoolbox \patchcmd cancels stacked \parskip inside \@xsect so heading-to-paragraph
+% gaps stay tightly within 4-8 pt globally across all chapters without altering 1.5 line spacing.
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@xsect}{\vskip \@tempskipa}{\advance\@tempskipa -\parskip \vskip \@tempskipa}{\typeout{GLOBAL_XSECT_PATCHED}}{\typeout{GLOBAL_XSECT_FAILED}}
+\def\@makechapterhead#1{%
+  \vspace*{0\p@}%
+  {\parindent \z@ \centering \normalfont\color{black}\linespread{1.0}\selectfont
+    \ifnum \c@secnumdepth >\m@ne
+      {\fontsize{16}{19}\selectfont\bfseries \MakeUppercase{\@chapapp}\space \thechapter \par\nobreak}
+      \vskip 10\p@
+    \fi
+    {\fontsize{18}{22}\linespread{1.15}\selectfont\bfseries \MakeUppercase{#1}\par\nobreak}
+    \vskip 14\p@
+  }}
+\def\@makeschapterhead#1{%
+  \vspace*{0\p@}%
+  {\parindent \z@ \centering \normalfont\color{black}\linespread{1.0}\selectfont
+    {\fontsize{18}{22}\linespread{1.15}\selectfont\bfseries \MakeUppercase{#1}\par\nobreak}
+    \vskip 14\p@
+  }}
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+  {-12\p@}%
+  {2.5\p@}%
+  {\normalfont\fontsize{16}{19}\linespread{1.0}\selectfont\bfseries\raggedright\color{black}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-8\p@}%
+  {1.5\p@}%
+  {\normalfont\fontsize{14}{17}\linespread{1.0}\selectfont\bfseries\raggedright\color{black}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-6\p@}%
+  {1\p@}%
+  {\normalfont\fontsize{12}{15}\linespread{1.0}\selectfont\bfseries\raggedright\color{black}}}
+\makeatother
+
+% Running Headers & Footers (PrepAI Master Reference + Chapter Opener Page-Number Rule):
+%   - frontplain: Unnumbered preliminary pages (empty header/footer, no rules)
+%   - plain:      Chapter/Bibliography/Appendix opening pages (NO header/footer text/rules, ONLY page number)
+%   - mainstyle:  Content pages (10pt RedFlow | Chapter X top; Dept | Page bottom)
+\usepackage{fancyhdr}
+\fancypagestyle{frontplain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+\fancypagestyle{frontroman}{
+  \fancyhf{}
+  \fancyfoot[C]{\fontsize{10}{12}\selectfont \rmfamily \thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[R]{\fontsize{10}{12}\selectfont \rmfamily \thepage~|~page}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+\fancypagestyle{mainstyle}{
+  \fancyhf{}
+  \fancyhead[L]{\fontsize{10}{12}\selectfont \rmfamily RedFlow}
+  \fancyhead[R]{\fontsize{10}{12}\selectfont \rmfamily \leftmark}
+  \fancyfoot[L]{\fontsize{10}{12}\selectfont \rmfamily Dept of CS \& E, GEC, Hassan}
+  \fancyfoot[R]{\fontsize{10}{12}\selectfont \rmfamily \thepage~|~page}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\@chapapp\ \thechapter}{}}
+\makeatother
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols, fit, calc, backgrounds}
+
+\usepackage{pgfplots}
+\pgfplotsset{
+  compat=1.18,
+  every axis/.append style={font=\rmfamily},
+  tick label style={font=\scriptsize\rmfamily, color=black},
+  label style={font=\footnotesize\rmfamily, color=black},
+  every node near coord/.append style={font=\scriptsize\rmfamily, color=black}
+}
+
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlCapFnt{\normalfont\normalsize}
+\SetAlCapNameFnt{\normalfont\normalsize}
+\SetKwInput{KwIn}{Require}
+\SetKwInput{KwOut}{Ensure}
+
+\usepackage{listings}
+\lstdefinelanguage{Solidity}{
+  keywords={pragma, solidity, contract, struct, mapping, event, modifier, function, external, public, view, returns, memory, calldata, storage, require, emit, constructor, bool, address, uint256, bytes32, string, true, false, msg, block, indexed},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]'
+}
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, var, function, return, async, await, try, catch, if, else, for, of, in, new, true, false, null, import, from, export, default, throw, typeof, require, module, exports},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+  morestring=[b]`
+}
+% Pure Times New Roman code listings on white canvas with thin gray frame
+\lstset{
+  basicstyle=\fontsize{9.5}{12}\selectfont\rmfamily,
+  columns=flexible,
+  keepspaces=true,
+  backgroundcolor=\color{lstBg},
+  frame=single,
+  rulecolor=\color{black},
+  numbers=left,
+  numberstyle=\fontsize{7}{9}\selectfont\rmfamily\color{lstNum},
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  showstringspaces=false,
+  keywordstyle=\bfseries\color{lstKw},
+  commentstyle=\itshape\color{lstCom},
+  stringstyle=\color{lstStr},
+  xleftmargin=1.6em,
+  framexleftmargin=1.2em
+}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  allcolors=black,
+  pdftitle={REDFLOW: A Secure Blood Supply Ecosystem with Decentralized Donor Verification and Traceability},
+  pdfauthor={Mounesh H, Sania Nadaf, Sanjay Y P, Prajwal K L, Dept. of CSE, GEC Hassan}
+}
+
+% Compound double black rectangular frame for front pages 1-3 (4.5mm outside VTU 1.25/1.0/0.75/0.75in margins + 0.55mm gap)
+\newcommand{\AddReportBorder}{%
+  \AddToHookNext{shipout/background}{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[line width=1.75pt, black, line join=miter]
+        ([xshift=27.25mm, yshift=-14.55mm]current page.north west)
+        rectangle
+        ([xshift=-20.90mm, yshift=14.55mm]current page.south east);
+      \draw[line width=0.6pt, black, line join=miter]
+        ([xshift=28.21mm, yshift=-15.51mm]current page.north west)
+        rectangle
+        ([xshift=-21.86mm, yshift=15.51mm]current page.south east);
+    \end{tikzpicture}%
+  }%
+}
+
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+
+\begin{document}
+
+% ==============================================================================
+% FRONT MATTER (PRELIMINARY PAGES UNNUMBERED PER PREPAI MASTER REFERENCE)
+% ==============================================================================
+\pagenumbering{roman}
+\pagestyle{frontplain}
+\input{chapters/00_frontmatter}
+
+% ==============================================================================
+% MAIN CHAPTERS (ARABIC PAGE NUMBERING STARTING AT CHAPTER 1 PER PREPAI & VTU)
+% ==============================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{mainstyle}
+
+\input{chapters/01_introduction}
+\input{chapters/02_literature_survey}
+\input{chapters/03_requirements}
+\input{chapters/04_architecture_design}
+\input{chapters/05_implementation}
+\input{chapters/06_results_discussion}
+\input{chapters/07_conclusion}
+\input{chapters/08_refs_appendices}
+
+\end{document}

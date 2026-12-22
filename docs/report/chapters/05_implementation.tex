@@ -1,0 +1,193 @@
+\chapter{IMPLEMENTATION AND ALGORITHMIC DETAILS}
+
+\section{Overview of Modular Full-Stack Implementation}
+RedFlow is structured as a three-workspace npm monorepo (\texttt{backend}, \texttt{blockchain}, \texttt{frontend}) managed cleanly via root \texttt{package.json}. Domain guards, deterministic hashing, geocoding, and smart contract transactions operate within standalone Express services, while React components consume REST APIs via Axios interceptors.
+
+\section{Core System Algorithms}
+Algorithms~\ref{alg:intake},~\ref{alg:fifo_geo}, and~\ref{alg:verify_cert} specify procedural runtime execution across blood unit intake, emergency FIFO/geospatial matching, and public QR certificate verification.
+
+\begin{algorithm}[H]
+\caption{Blood Unit Intake, 90-Day Guard, QR Generation, and EVM Anchoring}
+\label{alg:intake}
+\footnotesize
+\KwIn{Verified admin JWT, \texttt{donorId}, optional \texttt{collectionDate}, \texttt{storageLocation}}
+\KwOut{Persisted \texttt{BloodUnit}, \texttt{TraceEvent}, QR Data URI, EVM transaction receipt}
+$D \leftarrow \mathrm{FindDonor}(\text{donorId})$; reject 404 if missing, 409 if $\neg D.\mathrm{isVerified}$ or $D.\mathrm{isFlagged}$\;
+$E \leftarrow \mathrm{checkDonorEligibility}(D)$ \tcp*{Computes $\Delta t_{\mathrm{days}}$ vs RULE\_DAYS = 90}
+\If{$\neg E.\mathrm{eligible}$}{
+  \Return{HTTP 409 (\texttt{DONOR\_INELIGIBLE})}\;
+}
+$t_{\mathrm{col}} \leftarrow \mathrm{collectionDate} \lor t_{\mathrm{now}}$;\quad $t_{\mathrm{exp}} \leftarrow t_{\mathrm{col}} + 35 \times 86{,}400{,}000$\;
+$\mathrm{unitId} \leftarrow \text{``BU''} \parallel \mathrm{Pad3}(\mathrm{CountDocuments}(\mathrm{BloodUnit})+1)$\;
+$\mathrm{qrDataUrl} \leftarrow \mathrm{QRCode.toDataURL}(\mathrm{verifyUrl}, \mathrm{ECC=H})$\;
+Construct $U$ with $\sigma_{\mathrm{test}}=\text{``pending''}, \sigma_{\mathrm{avail}}=\text{``collected''}$\;
+$H_{\mathrm{unit}} \leftarrow \mathrm{hashBloodUnit}(c_{\mathrm{id}}, \mathrm{unitId}, D.\mathrm{donorId}, D.\mathrm{bloodGroup}, t_{\mathrm{col}}, t_{\mathrm{exp}}, \sigma_{\mathrm{test}}, \sigma_{\mathrm{avail}})$\;
+$\mathrm{txHash} \leftarrow \mathrm{addBloodUnitOnChain}(\mathrm{unitId}, H_{\mathrm{unit}}, \text{``collected''})$ \tcp*{Non-fatal fallback catch}
+Save $U$, mint \texttt{TraceEvent} (\texttt{eventType='created'}), update $D.\mathrm{lastDonationDate} \leftarrow t_{\mathrm{col}}$, increment $D.\mathrm{donationCount}$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{FIFO Emergency Allocation and Three-Tier Geospatial Fallback Matching}
+\label{alg:fifo_geo}
+\footnotesize
+\KwIn{Open \texttt{EmergencyRequest} $R$ with \texttt{bloodGroup}, \texttt{unitsRequired}, \texttt{pincode}}
+\KwOut{Matched FIFO blood units and backup compatible geospatial donor list}
+Query $\mathcal{U} \leftarrow \mathrm{BloodUnit.find}(\{g=R.\mathrm{group}, \mathrm{test}=\text{``safe''}, \mathrm{avail}=\text{``available''}, \mathrm{expiry} > t_{\mathrm{now}}\}).\mathrm{sort}(\mathrm{expiryDate ASC})$\;
+\If{$|\mathcal{U}| = 0$}{
+  Run Tier-1/2/3 Geo Search; store backup donors\;
+  \Return{HTTP 409 (\texttt{NO\_BLOOD\_UNITS\_AVAILABLE})}\;
+}
+$\mathcal{A} \leftarrow \mathcal{U}[0 : R.\mathrm{unitsRequired}]$ \tcp*{Earliest expiring pouches picked first}
+\ForEach{$u \in \mathcal{A}$}{
+  $u.\mathrm{availabilityStatus} \leftarrow \text{``requested''}$;\quad $H' \leftarrow \mathrm{hashBloodUnit}(u)$\;
+  $\mathrm{updateBloodUnitStatusOnChain}(u.\mathrm{unitId}, \text{``requested''}, H')$;\quad log \texttt{TraceEvent}\;
+}
+\If{$|\mathcal{A}| < R.\mathrm{unitsRequired}$}{
+  $R.\mathrm{matchedDonors} \leftarrow \mathrm{searchDonorsByLocation}(R.\mathrm{bloodGroup}, R.\mathrm{pincode})$ \tcp*{Haversine ranking}
+}
+$R.\mathrm{status} \leftarrow \text{``matched''}$; save $R$ and return HTTP 200 response\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Public Prefix-Tolerant QR Verification and Dynamic Certificate Rendering}
+\label{alg:verify_cert}
+\footnotesize
+\KwIn{Unauthenticated URL identifier \texttt{rawUnitId} (e.g., \texttt{RF-2026-BU001} or \texttt{BU001})}
+\KwOut{JSON hash verification proof, 4-stage provenance timeline, and PNG certificate}
+$\mathrm{stripped} \leftarrow \mathrm{RegexReplace}(\mathrm{rawUnitId}, \text{/\^{}RF(-\textbackslash d\{4\})?-/i}, \text{``''})$\;
+Resolve \texttt{BloodUnit} matching exact ID, normalized \texttt{BUxxx}, or latest fallback unit\;
+Recompute off-chain digest $H_{\mathrm{db}} \leftarrow \mathrm{hashBloodUnit}(\mathrm{unit})$\;
+Fetch $(H_{\mathrm{chain}}, \sigma_{\mathrm{chain}}) \leftarrow \mathrm{getOnChainBloodUnit}(\mathrm{unitId})$ via \texttt{eth\_call} (0 gas)\;
+Evaluate $\mathrm{match} \leftarrow (\mathrm{lower}(H_{\mathrm{db}}) = \mathrm{lower}(H_{\mathrm{chain}}))$ and assemble 4-stage trace timeline\;
+Draw 1024 × 681 JPG onto Canvas; stamp metadata $(785,46)$, cursive name $(512,342)$, and live QR $(175,475)$; export PNG\;
+\end{algorithm}
+
+\section{Smart Contract Engineering}
+Compiled under Solidity \texttt{0.8.20} (\texttt{optimizer.enabled = true}, \texttt{runs = 200}), \texttt{RedFlow.sol} enforces zero-PII ledger storage across two structs (\texttt{DonorRecord} and \texttt{BloodUnitRecord}) keyed in \texttt{donors} and \texttt{bloodUnits} mappings. Modifiers \texttt{onlyDeployer} and \texttt{onlyAdmin} restrict admin onboarding and state writes while emitting four indexed events (\texttt{Donor\allowbreak Verified}, \texttt{Donor\allowbreak Flagged}, \texttt{BloodUnit\allowbreak Created}, and \texttt{BloodUnit\allowbreak Status\allowbreak Updated}). Public view readers (\texttt{getDonorHash} and \texttt{getBloodUnitHash}) return state commitments with zero gas fee overhead.
+
+\section{Resilience, Authentication, and Cloud Connectivity}
+\begin{itemize}
+  \item \textbf{Dual Authentication Strategy:} \texttt{POST /api/auth/register} validates email regex, Indian mobile format, and multi-class password strength, always setting \texttt{role='donor'}. \texttt{POST /api/auth/google} validates Google OAuth tokens via \texttt{google-auth-library}.
+  \item \textbf{Dynamic Client Proxy Resolution:} \texttt{frontend/src/lib/api.js} intercepts LAN mobile browser origins and reroutes requests through Vite/Vercel \texttt{/api} proxy rules so mobile camera QR scans work over local Wi-Fi or production HTTPS.
+  \item \textbf{MongoDB Atlas DNS Overwrite:} \texttt{backend/src/config/db.js} invokes \texttt{dns.\allowbreak setDefault\allowbreak ResultOrder(\allowbreak 'ipv4first')} alongside public DNS resolvers (\texttt{8.8.8.8}, \texttt{8.8.4.4}, \texttt{1.1.1.1}) to bypass regional SRV resolution timeouts.
+  \item \textbf{Non-Fatal Transaction Fallback:} \texttt{saveFallbackTx} records structured audit logs in MongoDB whenever RPC connectivity fails transiently, keeping emergency hospital operations available.
+\end{itemize}
+
+\section{Youth Camp and Dynamic Canvas Certificate Engine}
+Youth drive administration (\texttt{camps.js}, \texttt{YouthCamp.jsx}) seeds the default \texttt{gech-\allowbreak hassan-\allowbreak 2026} campus event with HIMS Blood Bank and issues sequential \texttt{CAMP-101…} RSVP tokens. Inside \texttt{OfficialDonation\allowbreak Certificate.\allowbreak jsx}, HTML5 Canvas draws the 1024 × 681 artwork cleanly, patches metadata at $(785,46,215,42)$, renders cursive \textit{Great Vibes} donor calligraphy at $(512,342)$, and embeds a freshly encoded scannable QR linking dynamically to the active verification path \texttt{/verify/:targetId}.
+
+\section{Key Code Implementations}
+The following annotated excerpts highlight RedFlow's implemented Solidity contract routines, deterministic hashing helpers, cold-chain finite-state enforcement, prefix-tolerant QR verification, and dynamic Canvas certificate generation.
+
+\subsection{Listing 5.1: Smart Contract State Verification (RedFlow.sol)}
+Listing~\ref{lst:sol} implements administrative write gates and zero-PII record anchoring inside \texttt{blockchain/contracts/RedFlow.sol}.
+\begin{lstlisting}[language=Solidity, caption={Core State Verification Functions in blockchain/contracts/RedFlow.sol}, label={lst:sol}]
+function verifyDonor(string calldata donorId, bytes32 donorHash) external onlyAdmin {
+    require(bytes(donorId).length > 0, "donorId cannot be empty");
+    require(donorHash != bytes32(0), "donorHash cannot be empty");
+    donors[donorId] = DonorRecord({
+        dataHash: donorHash, verified: true, flagged: false,
+        verifiedBy: msg.sender, flaggedBy: address(0), timestamp: block.timestamp
+    });
+    emit DonorVerified(donorId, donorHash, msg.sender, block.timestamp);
+}
+
+function addBloodUnit(string calldata unitId, bytes32 unitHash, string calldata status) external onlyAdmin {
+    require(bytes(unitId).length > 0, "unitId cannot be empty");
+    require(unitHash != bytes32(0), "unitHash cannot be empty");
+    require(bloodUnits[unitId].dataHash == bytes32(0), "Blood unit already registered on-chain");
+    bloodUnits[unitId] = BloodUnitRecord({
+        dataHash: unitHash, status: status, createdBy: msg.sender, updatedBy: msg.sender, timestamp: block.timestamp
+    });
+    emit BloodUnitCreated(unitId, unitHash, status, msg.sender, block.timestamp);
+}
+
+function getBloodUnitHash(string calldata unitId) external view returns (bytes32, string memory) {
+    BloodUnitRecord memory record = bloodUnits[unitId];
+    return (record.dataHash, record.status);
+}
+\end{lstlisting}
+By rejecting empty digests, preventing duplicate \texttt{unitId} overwrites, and returning hashes via zero-gas \texttt{view} getters, the contract preserves append-only custody integrity without storing personal donor data.
+
+\subsection{Listing 5.2: Deterministic Digest Helpers (hashService.js)}
+Listing~\ref{lst:hash} ensures identical UTF-8 pipe concatenation and Keccak-256 serialization across backend persistence routes and verification endpoints.
+\begin{lstlisting}[language=JavaScript, basicstyle=\fontsize{7.2}{10}\selectfont\rmfamily, caption={Deterministic Keccak-256 Serialization in backend/src/services/hashService.js}, label={lst:hash}]
+const hashDonor = ({ chainId, donorId, bloodGroup, lastDonationDate }) => {
+  const input = `${chainId}|${donorId}|${bloodGroup}|${lastDonationDate ?? ''}`;
+  return ethers.keccak256(ethers.toUtf8Bytes(input));
+};
+
+const hashBloodUnit = ({
+  chainId, unitId, donorId, bloodGroup, collectionDate, expiryDate, testStatus, availabilityStatus,
+}) => {
+  const input = `${chainId}|${unitId}|${donorId}|${bloodGroup}|${collectionDate}|${expiryDate}|${testStatus}|${availabilityStatus}`;
+  return ethers.keccak256(ethers.toUtf8Bytes(input));
+};
+\end{lstlisting}
+Any silent modification to blood group, test clearance, availability stage, or expiry date changes the recomputed 256-bit digest immediately upon audit inspection.
+
+\subsection{Listing 5.3: Cold-Chain Transition Handler (bloodUnits.js)}
+Listing~\ref{lst:fsm} enforces valid state-machine progression alongside expiry and serological safety checks prior to issuing blood pouches.
+\begin{lstlisting}[language=JavaScript, caption={State Machine Validation and Custody Update in backend/src/routes/bloodUnits.js}, label={lst:fsm}]
+const currentStatus = unit.availabilityStatus;
+const allowed = VALID_TRANSITIONS[currentStatus] || [];
+if (status !== 'rejected' && !allowed.includes(status)) {
+  return res.status(409).json({
+    error: `Invalid state transition: Cannot transition from '${currentStatus}' to '${status}'.`,
+    code: 'INVALID_STATE_TRANSITION',
+  });
+}
+if (status === 'issued') {
+  if (unit.expiryDate < new Date() || currentStatus === 'expired')
+    return res.status(409).json({ error: 'Cannot issue an expired blood unit', code: 'UNIT_EXPIRED' });
+  if (unit.testStatus !== 'safe')
+    return res.status(409).json({ error: 'Cannot issue unit that has not tested safe', code: 'UNIT_NOT_TESTED_SAFE' });
+}
+unit.availabilityStatus = status;
+const updatedHash = computeUnitHash(unit);
+txHash = (await updateBloodUnitStatusOnChain(unit.unitId, status, updatedHash)) || '';
+\end{lstlisting}
+Disallowing unsafe direct transitions and synchronizing updated Keccak-256 hashes immediately on-chain blocks accidental dispatch of expired or unscreened units.
+
+\subsection{Listing 5.4: Public QR Verification (verify.js)}
+Listing~\ref{lst:verify} strips certificate prefixes such as \texttt{RF-2026-}, locates the underlying unit record, and compares recomputed database hashes against live blockchain state.
+\begin{lstlisting}[language=JavaScript, caption={Prefix Normalization and Blockchain Parity Check in backend/src/routes/verify.js}, label={lst:verify}]
+const rawUnitId = (req.params.unitId || '').trim();
+const stripped = rawUnitId.replace(/^RF(-\d{4})?-/i, '').trim();
+const paddedNumeric = stripped.replace(/\D/g, '').padStart(3, '0');
+let unit = await BloodUnit.findOne({
+  $or: [
+    { unitId: rawUnitId }, { unitId: stripped }, { unitId: `BU${paddedNumeric}` },
+    { donorId: rawUnitId }, { donorId: stripped }, { donorId: `DON${paddedNumeric}` },
+  ]
+});
+const dbHash = hashBloodUnit({
+  chainId: process.env.CHAIN_ID || '5777', unitId: unit.unitId, donorId: unit.donorId,
+  bloodGroup: unit.bloodGroup, collectionDate: unit.collectionDate.toISOString().split('T')[0],
+  expiryDate: unit.expiryDate.toISOString().split('T')[0],
+  testStatus: unit.testStatus, availabilityStatus: unit.availabilityStatus,
+});
+const chainRecord = await getOnChainBloodUnit(unit.unitId);
+const match = dbHash.toLowerCase() === chainRecord[0].toLowerCase();
+\end{lstlisting}
+This prefix-tolerant lookup enables zero-wallet smartphones to verify both physical bag tags and voluntary appreciation certificates seamlessly over HTTPS.
+
+\subsection{Listing 5.5: Dynamic Canvas Certificate Rasterizer}
+Listing~\ref{lst:cert} generates print-ready 1024 × 681 voluntary appreciation certificates by patching dynamic serial metadata, cursive donor calligraphy, and a scannable QR code directly onto HTML5 Canvas.
+\begin{lstlisting}[language=JavaScript, caption={Dynamic 1024 x 681 Canvas Certificate and QR Renderer (OfficialDonationCertificate.jsx)}, label={lst:cert}]
+const canvas = document.createElement('canvas');
+canvas.width = 1024; canvas.height = 681;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, 1024, 681);
+ctx.fillStyle = '#FFFFFF'; ctx.fillRect(785, 46, 215, 42);
+ctx.fillStyle = '#262626';
+ctx.fillText(`Certificate No: ${certificateNo}`, 796, 57);
+ctx.fillText(`Date of Issue: ${issueDate}`, 796, 77);
+ctx.fillStyle = '#FFFFFF'; ctx.fillRect(260, 275, 504, 74);
+ctx.fillStyle = '#DC2626';
+ctx.font = 'italic bold 42px "Great Vibes", cursive, Georgia, serif';
+ctx.fillText(donorName, 512, 342);
+ctx.fillStyle = '#FFFFFF'; ctx.fillRect(172, 472, 96, 96);
+ctx.drawImage(qrImg, 175, 475, 90, 90);
+\end{lstlisting}
+Exporting the composited Canvas directly as PNG guarantees tamper-resistant visual uniformity across donor downloads while dynamically binding each certificate QR to its live verification route.

@@ -1,0 +1,744 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+% ==============================================================================
+% IJRASET JOURNAL MANUSCRIPT CONFIGURATION (MATCHING REFERENCE PAPER METRICS)
+% ==============================================================================
+\usepackage[no-math]{fontspec}
+\defaultfontfeatures{
+  Path = ./fonts/,
+  BoldFont = timesbd.ttf,
+  ItalicFont = timesi.ttf,
+  BoldItalicFont = timesbi.ttf
+}
+\setmainfont{times.ttf}[Ligatures=TeX]
+\setsansfont{times.ttf}[Ligatures=TeX]
+\setmonofont{times.ttf}
+\newfontfamily\calibri{calibri.ttf}[Path=C:/Windows/Fonts/]
+
+% Single-column A4 geometry matching PrepAI IJRASET reference (text x=39.2..558.3pt, y=112..747pt)
+\usepackage[a4paper, left=39.2pt, right=37.0pt, top=112pt, bottom=94pt]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\frenchspacing
+\raggedbottom
+\tolerance=1600
+\emergencystretch=3em
+\hbadness=1600
+\clubpenalty=10000
+\widowpenalty=10000
+
+\usepackage{graphicx}
+\graphicspath{{./figures/}}
+
+\usepackage{xcolor}
+\definecolor{prepaiBlue}{RGB}{24,76,150}
+\definecolor{rfNavy}{RGB}{20,45,88}
+\definecolor{rfBlue}{RGB}{30,95,165}
+\definecolor{rfGreen}{RGB}{26,115,62}
+\definecolor{rfOrange}{RGB}{186,98,22}
+\definecolor{rfPurple}{RGB}{102,48,146}
+\definecolor{rfRed}{RGB}{176,34,34}
+
+\usepackage{amsmath, amsfonts, amssymb}
+% Route math digits & Latin characters strictly to Times New Roman while keeping OT1 uppercase Greek (\Delta)
+\DeclareSymbolFont{TNRops}{TU}{\rmdefault}{m}{n}
+\SetSymbolFont{TNRops}{bold}{TU}{\rmdefault}{b}{n}
+\DeclareSymbolFont{TNRit}{TU}{\rmdefault}{m}{it}
+\DeclareMathAlphabet{\mathrm}{TU}{\rmdefault}{m}{n}
+\DeclareMathAlphabet{\mathit}{TU}{\rmdefault}{m}{it}
+\DeclareMathAlphabet{\mathbf}{TU}{\rmdefault}{b}{n}
+\DeclareMathSymbol{0}{\mathalpha}{TNRops}{`0}
+\DeclareMathSymbol{1}{\mathalpha}{TNRops}{`1}
+\DeclareMathSymbol{2}{\mathalpha}{TNRops}{`2}
+\DeclareMathSymbol{3}{\mathalpha}{TNRops}{`3}
+\DeclareMathSymbol{4}{\mathalpha}{TNRops}{`4}
+\DeclareMathSymbol{5}{\mathalpha}{TNRops}{`5}
+\DeclareMathSymbol{6}{\mathalpha}{TNRops}{`6}
+\DeclareMathSymbol{7}{\mathalpha}{TNRops}{`7}
+\DeclareMathSymbol{8}{\mathalpha}{TNRops}{`8}
+\DeclareMathSymbol{9}{\mathalpha}{TNRops}{`9}
+\DeclareMathSymbol{=}{\mathrel}{TNRops}{`=}
+\DeclareMathSymbol{+}{\mathbin}{TNRops}{`+}
+\DeclareMathSymbol{(}{\mathopen}{TNRops}{`(}
+\DeclareMathSymbol{)}{\mathclose}{TNRops}{`)}
+\DeclareMathSymbol{[}{\mathopen}{TNRops}{`[}
+\DeclareMathSymbol{]}{\mathclose}{TNRops}{`]}
+\DeclareMathSymbol{,}{\mathpunct}{TNRops}{`,}
+\DeclareMathSymbol{.}{\mathord}{TNRops}{`.}
+\DeclareMathSymbol{/}{\mathord}{TNRops}{`/}
+\DeclareMathSymbol{a}{\mathalpha}{TNRit}{`a}
+\DeclareMathSymbol{b}{\mathalpha}{TNRit}{`b}
+\DeclareMathSymbol{c}{\mathalpha}{TNRit}{`c}
+\DeclareMathSymbol{d}{\mathalpha}{TNRit}{`d}
+\DeclareMathSymbol{e}{\mathalpha}{TNRit}{`e}
+\DeclareMathSymbol{f}{\mathalpha}{TNRit}{`f}
+\DeclareMathSymbol{g}{\mathalpha}{TNRit}{`g}
+\DeclareMathSymbol{h}{\mathalpha}{TNRit}{`h}
+\DeclareMathSymbol{i}{\mathalpha}{TNRit}{`i}
+\DeclareMathSymbol{j}{\mathalpha}{TNRit}{`j}
+\DeclareMathSymbol{k}{\mathalpha}{TNRit}{`k}
+\DeclareMathSymbol{l}{\mathalpha}{TNRit}{`l}
+\DeclareMathSymbol{m}{\mathalpha}{TNRit}{`m}
+\DeclareMathSymbol{n}{\mathalpha}{TNRit}{`n}
+\DeclareMathSymbol{o}{\mathalpha}{TNRit}{`o}
+\DeclareMathSymbol{p}{\mathalpha}{TNRit}{`p}
+\DeclareMathSymbol{q}{\mathalpha}{TNRit}{`q}
+\DeclareMathSymbol{r}{\mathalpha}{TNRit}{`r}
+\DeclareMathSymbol{s}{\mathalpha}{TNRit}{`s}
+\DeclareMathSymbol{t}{\mathalpha}{TNRit}{`t}
+\DeclareMathSymbol{u}{\mathalpha}{TNRit}{`u}
+\DeclareMathSymbol{v}{\mathalpha}{TNRit}{`v}
+\DeclareMathSymbol{w}{\mathalpha}{TNRit}{`w}
+\DeclareMathSymbol{x}{\mathalpha}{TNRit}{`x}
+\DeclareMathSymbol{y}{\mathalpha}{TNRit}{`y}
+\DeclareMathSymbol{z}{\mathalpha}{TNRit}{`z}
+\DeclareMathSymbol{A}{\mathalpha}{TNRit}{`A}
+\DeclareMathSymbol{B}{\mathalpha}{TNRit}{`B}
+\DeclareMathSymbol{C}{\mathalpha}{TNRit}{`C}
+\DeclareMathSymbol{D}{\mathalpha}{TNRit}{`D}
+\DeclareMathSymbol{E}{\mathalpha}{TNRit}{`E}
+\DeclareMathSymbol{F}{\mathalpha}{TNRit}{`F}
+\DeclareMathSymbol{G}{\mathalpha}{TNRit}{`G}
+\DeclareMathSymbol{H}{\mathalpha}{TNRit}{`H}
+\DeclareMathSymbol{I}{\mathalpha}{TNRit}{`I}
+\DeclareMathSymbol{J}{\mathalpha}{TNRit}{`J}
+\DeclareMathSymbol{K}{\mathalpha}{TNRit}{`K}
+\DeclareMathSymbol{L}{\mathalpha}{TNRit}{`L}
+\DeclareMathSymbol{M}{\mathalpha}{TNRit}{`M}
+\DeclareMathSymbol{N}{\mathalpha}{TNRit}{`N}
+\DeclareMathSymbol{O}{\mathalpha}{TNRit}{`O}
+\DeclareMathSymbol{P}{\mathalpha}{TNRit}{`P}
+\DeclareMathSymbol{Q}{\mathalpha}{TNRit}{`Q}
+\DeclareMathSymbol{R}{\mathalpha}{TNRit}{`R}
+\DeclareMathSymbol{S}{\mathalpha}{TNRit}{`S}
+\DeclareMathSymbol{T}{\mathalpha}{TNRit}{`T}
+\DeclareMathSymbol{U}{\mathalpha}{TNRit}{`U}
+\DeclareMathSymbol{V}{\mathalpha}{TNRit}{`V}
+\DeclareMathSymbol{W}{\mathalpha}{TNRit}{`W}
+\DeclareMathSymbol{X}{\mathalpha}{TNRit}{`X}
+\DeclareMathSymbol{Y}{\mathalpha}{TNRit}{`Y}
+\DeclareMathSymbol{Z}{\mathalpha}{TNRit}{`Z}
+
+\usepackage{tabularx, array, multirow}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.22}
+
+\usepackage{float, enumitem}
+\usepackage{caption}
+\captionsetup{
+  font={small},
+  labelfont={color=black},
+  textfont={color=black},
+  labelsep=colon,
+  justification=centering,
+  skip=5pt
+}
+\renewcommand{\thetable}{\Roman{table}}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+
+\usepackage{pgfplots}
+\pgfplotsset{
+  compat=1.18,
+  every axis/.append style={font=\rmfamily},
+  tick label style={font=\scriptsize\rmfamily, color=black},
+  label style={font=\footnotesize\rmfamily, color=black},
+  every node near coord/.append style={font=\scriptsize\rmfamily, color=black}
+}
+
+% Empty native page headers/footers; draw exact IJRASET header & footer via shipout hook
+\pagestyle{empty}
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Top-left circular IJRASET emblem
+    \node[anchor=north west, inner sep=0pt] at ([xshift=26.1pt, yshift=-41.3pt]current page.north west)
+      {\includegraphics[width=70.5pt, height=67.7pt]{ijraset_logo.jpg}};
+    % Top-right journal masthead
+    \node[anchor=north east, inner sep=0pt, align=right, text=black] at ([xshift=-36.5pt, yshift=-55.5pt]current page.north west -| current page.north east)
+      {\fontsize{11.6}{13.5}\selectfont International Journal for Research in Applied Science \& Engineering Technology \textbf{(IJRASET)}\\
+       \fontsize{9.8}{12.5}\selectfont\itshape ISSN: 2321-9653; IC Value: 45.98; SJ Impact Factor: 7.538\\
+       \fontsize{9.8}{12.5}\selectfont\itshape Manuscript Submission (December 2026) -- Template Style: www.ijraset.com};
+    % Bottom full-width black divider rule
+    \fill[black] ([xshift=40.8pt, yshift=78.0pt]current page.south west) rectangle ([xshift=556.0pt, yshift=76.6pt]current page.south west);
+    % Bottom copyright strip
+    \node[anchor=west, inner sep=0pt, text=black] at ([xshift=46.2pt, yshift=62.5pt]current page.south west)
+      {\calibri\fontsize{10.4}{12}\selectfont \textcopyright{}IJRASET: All Rights are Reserved \textbar{} SJ Impact Factor 7.538 \textbar{} ISRA Journal Impact Factor 7.894 \textbar{}};
+    % Bottom-right solid black page-number badge with white page numeral
+    \fill[black] ([xshift=539.0pt, yshift=54.2pt]current page.south west) rectangle ([xshift=591.0pt, yshift=78.7pt]current page.south west);
+    \node[anchor=center, text=white] at ([xshift=565.0pt, yshift=66.4pt]current page.south west)
+      {\fontsize{13.5}{15}\selectfont \thepage};
+  \end{tikzpicture}%
+}
+
+% Reference Paper Section / Subsection Styling (Times New Roman 10pt, non-orphaning)
+\newcommand{\ijsection}[2]{%
+  \par\addvspace{8pt plus 2pt minus 1pt}%
+  \begingroup\centering\fontsize{10}{12.8}\selectfont\bfseries #1\hspace{1.8em}#2\par\endgroup
+  \nopagebreak\vspace{2pt}\nopagebreak
+}
+\newcommand{\ijsubsection}[2]{%
+  \par\addvspace{6pt plus 1.5pt minus 1pt}%
+  \noindent{\fontsize{10}{12.8}\selectfont\itshape #1\hspace{0.8em}#2}\par
+  \nopagebreak\vspace{1.5pt}\nopagebreak
+}
+
+% Standardize IJRASET lists matching reference spacing
+\setlist[enumerate,1]{leftmargin=17.5pt, labelsep=5.5pt, label={\itshape\arabic*)}, itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate,2]{leftmargin=17.5pt, labelsep=5.5pt, label={\itshape\alph*)}, itemsep=1.5pt, topsep=1.5pt, parsep=0pt}
+\setlist[itemize,1]{leftmargin=17.5pt, labelsep=7pt, label={\textbullet}, itemsep=2pt, topsep=2pt, parsep=0pt}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  allcolors=black,
+  pdftitle={RedFlow: A Secure Blood Supply Ecosystem with Decentralized Donor Verification and Traceability},
+  pdfauthor={Prajwal K. L., Mounesh H., Sania Nadaf, Sanjay Y. P., Ms. Lakshmi K. C.}
+}
+
+\begin{document}
+\fontsize{10}{12.8}\selectfont
+
+% ==============================================================================
+% TITLE, AUTHORS, AFFILIATIONS, ABSTRACT, AND KEYWORDS (EXACT REFERENCE FORMAT)
+% ==============================================================================
+\begin{center}
+  {\fontsize{22.5}{29.5}\selectfont\bfseries RedFlow: A Secure Blood Supply Ecosystem with Decentralized Donor Verification and Traceability\par}
+  \vspace{8pt}
+  {\fontsize{10.7}{13.5}\selectfont
+   Prajwal K. L.\textsuperscript{1}, Mounesh H.\textsuperscript{2}, Sania Nadaf\textsuperscript{3}, Sanjay Y. P.\textsuperscript{4}, Ms. Lakshmi K C\textsuperscript{5}\par}
+  \vspace{2pt}
+  {\fontsize{10}{12.5}\selectfont\itshape
+   \textsuperscript{1, 2, 3, 4}Undergraduate Students, Department of Computer Science and Engineering, Government Engineering College, Hassan -- 573201, India\\
+   \textsuperscript{5}Project Guide, B.E., M.Tech., Department of Computer Science and Engineering, Government Engineering College, Hassan -- 573201, India\\
+   Affiliated to Visvesvaraya Technological University (VTU), Belagavi, Karnataka, India\par}
+\end{center}
+\vspace{4pt}
+
+{\fontsize{10}{12.8}\selectfont\bfseries\itshape
+Abstract: Safe, traceable, and clinically compliant human whole blood supply chains remain vulnerable across donor eligibility enforcement, 35-day Citrate Phosphate Dextrose Adenine (CPDA-1) cold-chain shelf-life control, emergency geospatial donor triage, and custody record immutability. Fragmented hospital registries and centralized portals grant broad database write access without cryptographic custody proofs, enabling silent post-hoc record modification while failing to programmatically prevent non-First-In-First-Out (FIFO) unit expiration or unsafe repeat collections inside the mandatory 90-day physiological recovery interval. In this paper, we present RedFlow, an implemented four-tier hybrid Web3 blood supply ecosystem built on React 18, Vite 5.4, Node.js, Express 4 (60 RESTful endpoints), MongoDB (nine strictly typed Mongoose schemas), and Solidity 0.8.20 smart contracts (RedFlow.sol) anchored via Ethers.js v6. Enforcing a strict Zero-PII on-chain privacy boundary, personally identifiable clinical metadata remains confined off-chain inside MongoDB while deterministic pipe-delimited Keccak-256 digests synchronize immutably to Ethereum Virtual Machine (EVM) storage. Core clinical and community modules unify a nine-question Ministry of Health and Family Welfare (MoHFW) pre-screener, server-side 90-day recovery lockout guards, five-panel infectious marker clearance, finite-state custody validation, FIFO emergency vault matching, Haversine geodesic ranking paired with Golden-Angle (137.5\textdegree{}) pincode coordinate dispersion, Youth Camp drive tokenization, dynamic 1024 $\times$ 681 HTML5 Canvas appreciation certificates, zero-authentication public QR provenance inspection, and a key-gated blockchain Watchdog Audit Hub. Live verification executed on a local Hardhat EVM node achieved a 100\% pass rate across all 14 integration test scenarios (deployed bytecode size of 5,152 bytes, or 20.96\% of the EIP-170 cap), microsecond pincode/geodesic computation (1.13~$\mu$s and 0.47~$\mu$s per call), nearby donor triage in 15.12~ms, and zero-gas public QR parity verification in 43.83~ms.\par}
+
+\vspace{2pt}
+{\fontsize{10}{12.8}\selectfont\bfseries\itshape
+Keywords: Blood Supply Chain, Ethereum Smart Contracts, Keccak-256 Hashing, Zero-PII Privacy, Geospatial Pincode Triage, CPDA-1 FIFO Allocation, Finite State Machine, Dynamic QR Certification, Regulatory Guardrails.\par}
+
+% ==============================================================================
+% I. INTRODUCTION
+% ==============================================================================
+\ijsection{I.}{INTRODUCTION}
+
+Whole blood transfusion underpins emergency trauma care, obstetric intervention, oncology supportive therapy, and hematological clinical management. Unlike synthesized pharmaceutical formulations, human whole blood is a perishable biological tissue governed by strict biological storage bounds. When harvested in sterile bags containing Citrate Phosphate Dextrose Adenine (\textbf{CPDA-1}) anticoagulant and maintained between 2\textdegree{}C and 6\textdegree{}C, whole blood retains clinical viability for strictly \textbf{35 days} post-collection. Prior to clinical issuance, World Health Organization (WHO) and India's National Blood Transfusion Council (NBTC) guidelines mandate five-panel serological screening covering HIV~I/II, Hepatitis~B (HBsAg), Hepatitis~C (HCV), Syphilis (VDRL), and Malaria, paired with a mandatory \textbf{90-day} physiological recovery interval separating consecutive whole-blood donations.
+
+Despite hospital software digitization, regional blood banking infrastructure commonly separates manual registration desks, serological screening laboratories, refrigerated vaults, and trauma units into disconnected workflows. Field analysis of traditional registers and centralized web portals highlights three concrete operational bottlenecks:
+
+\begin{enumerate}
+  \item \textit{Cryptographic Tamper Vulnerability and Missing Provenance Proofs:} Conventional centralized databases permit administrators or compromised credentials to alter blood group fields, screening flags, or expiry timestamps silently without cryptographic tamper evidence or zero-authentication public verification tools for clinicians and recipients.
+  \item \textit{Unenforced Clinical Safety Guardrails and Non-FIFO Waste:} Manual intake ledgers frequently omit automated checks against prior donation dates inside the 90-day recovery period, while manual vault dispatching that issues newer pouches ahead of older viable stock accelerates avoidable 35-day CPDA-1 spoilage.
+  \item \textit{Coarse Geospatial Triage and Fragmented Youth Mobilization:} Legacy portals filter donors over coarse district strings—producing marker overlap inside dense urban pincodes—while campus drives lack serialized digital pass management and verifiable voluntary donor certificates.
+\end{enumerate}
+
+To address these gaps sustainably without imposing blockchain wallet complexity or on-chain privacy leakage, we designed, implemented, and benchmarked \textbf{RedFlow}, a unified full-stack Web3 blood supply platform. RedFlow decouples off-chain execution speed from on-chain immutability: operational clinical records execute at sub-second HTTP speeds within Express~4 and MongoDB, while canonical 32-byte Keccak-256 hashes preserve tamper-evident auditability across donor Know Your Customer (KYC) approvals, irreversible deferral bans, serological clearance, and emergency transfusion custody transitions.
+
+% ==============================================================================
+% II. RELATED WORK
+% ==============================================================================
+\ijsection{II.}{RELATED WORK}
+
+Research in digital blood bank management spans decentralized smart-contract ledgers, cryptographic healthcare confidentiality models, and mobile crowdsourced geolocation tools.
+
+\ijsubsection{A.}{Blockchain-Enabled Blood Supply Traceability}
+Foundational decentralized ledger models established by Nakamoto~\cite{ref:nakamoto2008} and Swan~\cite{ref:swan2015}, extended with programmable Turing-complete Ethereum smart contracts described by Buterin~\cite{ref:buterin2013} and Antonopoulos~\cite{ref:antonopoulos2018}, sparked multiple decentralized blood traceability frameworks. Agrawal et~al.~\cite{ref:agrawal2023} proposed smart-contract automation for donor registration, blood inventory updates, and request validation; however, their architecture omitted QR verification, geospatial donor matching, and encrypted transaction controls. Kotian et~al.~\cite{ref:kotian2024} introduced \textit{Blood Chain}, combining decentralized registries with QR-based blood bag checks and proximity blood bank routing, yet encountered high deployment complexity and scalability bottlenecks. Sevin\c{c} and \"{O}zyurt~\cite{ref:sevinc2024} demonstrated Ethereum smart contracts for donor-recipient accountability, while an institutional case study under the Government of India's Ministry of Electronics and Information Technology (MeitY)~\cite{ref:meity} validated national ledger feasibility. Nevertheless, these architectures emphasize asset logging while leaving clinical rules—such as programmatic 90-day donation lockouts and 35-day FIFO vault prioritization—unenforced inside transactional logic.
+
+\ijsubsection{B.}{Cryptographic Data Confidentiality and Zero-PII Architectures}
+Storing medical records directly on distributed ledgers conflicts with statutory patient confidentiality rules. Guided by modern cryptographic principles~\cite{ref:stallings2017}, Priya and Priya~\cite{ref:priya2023} integrated Advanced Encryption Standard (AES) encryption into Hyperledger Fabric transactions and benchmarked encryption latency using Hyperledger Caliper. While AES encryption protects confidentiality, encrypting multi-field clinical payloads before every ledger commit introduces key-management complexity and computational overhead while omitting spatial donor search. Rather than storing encrypted personal records directly on-chain, RedFlow enforces a strict \textbf{Zero-PII} boundary: names, phone numbers, residential pincodes, and plaintext deferral notes never touch blockchain state; instead, deterministic Keccak-256 commitment hashes prove off-chain database parity with zero plaintext leakage.
+
+\ijsubsection{C.}{QR Bag Verification and Geospatial Emergency Donor Triage}
+Bridging digital records to physical bags and urgent donors requires rapid mobile verification and spatial ranking. Anitha~P et~al.~\cite{ref:anitha2025} united Ethereum smart contracts with QR packet tagging and donor geolocation, though suffering gas overhead and connectivity sensitivity. Earlier, Das et~al.~\cite{ref:das2020} developed \textit{BDonor}, applying GPS mobile crowdsourcing to locate nearby ABO/Rh-compatible donors rapidly during emergencies, yet relied on centralized storage devoid of immutable audit logs or serological state verification. Integrating automated Indian pincode geocoding, Golden-Angle spatial dispersion, finite-state machine cold-chain guards, dynamic donor appreciation certificates, and interactive tamper restoration within a single browser-accessible platform remains a distinct engineering contribution realized by RedFlow.
+
+% ==============================================================================
+% III. PROPOSED METHODOLOGY
+% ==============================================================================
+\clearpage
+\ijsection{III.}{PROPOSED METHODOLOGY}
+
+\ijsubsection{A.}{System Architecture and Four-Tier Web3 Partitioning}
+RedFlow employs a four-tier hybrid Web3 architecture engineered to preserve clinical responsiveness while maintaining cryptographic integrity. Figure~\ref{fig:sys_arch} presents the actors, core application modules, geospatial and QR services, MongoDB persistence layer, and Ethereum verification contract.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  actor/.style={rectangle, rounded corners=5pt, draw=black, line width=0.8pt, fill=#1!10, text width=3.9cm, minimum height=1.5cm, align=left, font=\scriptsize\rmfamily, text=black, inner sep=4.5pt},
+  corebox/.style={rectangle, rounded corners=7pt, draw=black, line width=1.0pt, fill=rfBlue!6, minimum width=7.4cm, minimum height=5.5cm},
+  mod/.style={rectangle, rounded corners=4pt, draw=black, thick, fill=white, text width=2.8cm, minimum height=1.15cm, align=center, font=\scriptsize\bfseries\rmfamily, text=black},
+  svc/.style={rectangle, rounded corners=5pt, draw=black, line width=0.8pt, fill=#1!10, text width=3.9cm, minimum height=1.35cm, align=left, font=\scriptsize\rmfamily, text=black, inner sep=4.5pt},
+  infra/.style={rectangle, rounded corners=5pt, draw=black, line width=0.8pt, fill=#1!10, text width=4.6cm, minimum height=1.55cm, align=center, font=\scriptsize\rmfamily, text=black, inner sep=4.5pt},
+  arr/.style={<->, >={Stealth[length=2mm]}, thick, color=black},
+  darr/.style={-{Stealth[length=2mm]}, thick, color=black}
+]
+  \node[corebox] (app) at (0, 0) {};
+  \node[font=\small\bfseries\rmfamily, color=black] at (0, 2.35) {RedFlow Core Application (React 18 + Express 4)};
+
+  \node[mod] (m1) at (-1.7, 1.25) {Donor KYC \&\\90-Day Guard};
+  \node[mod] (m2) at (1.7, 1.25)  {Cold-Chain FSM\\\& FIFO Allocator};
+  \node[mod] (m3) at (-1.7, -0.25){QR Tracking \&\\Canvas Certificates};
+  \node[mod] (m4) at (1.7, -0.25) {Pincode GIS\\Donor Search};
+  \node[mod, text width=6.2cm] (m5) at (0, -1.72) {RBAC Portals, Youth Camps \& Watchdog Audit Hub};
+
+  \node[actor=rfGreen]  (don) at (-7.1, 2.6)  {\textbf{VOLUNTARY DONOR}\\• Sign Up / Google OAuth\\• 9-Q Screener \& History\\• Youth Camps \& QR Certs};
+  \node[actor=rfBlue]   (stf) at (-7.1, 0.75) {\textbf{SMPS / BLOOD BANK ADMIN}\\• Verify / Flag Donor KYC\\• Mint \& Screen Units (\texttt{BUxxx})\\• FIFO Dispatch \& Camps};
+  \node[actor=rfOrange] (hsp) at (-7.1, -1.1) {\textbf{ACCREDITED HOSPITAL}\\• Search Nearby Donors\\• Submit Urgent \texttt{REQxxx}\\• Dispatch Priority Alerts};
+  \node[actor=rfPurple] (adm) at (-7.1, -2.95){\textbf{PUBLIC VERIFIER / AUDITOR}\\• Zero-Auth \texttt{/verify/:id}\\• Audit Hub (\texttt{RF2026})\\• Tamper Scan \& Restore};
+
+  \node[svc=rfGreen]  (loc) at (7.1, 1.65)  {\textbf{GEOLOCATION SERVICE}\\85-Entry Pincode Table\\Haversine km \& 137.5\textdegree{} Spread};
+  \node[svc=rfBlue]   (qrs) at (7.1, -0.15) {\textbf{QR \& CERTIFICATE SERVICE}\\Generate Pouch QRs \& Canvas\\1024$\times$681 PNGs; Public Verify};
+  \node[svc=rfOrange] (not) at (7.1, -1.95) {\textbf{NOTIFICATION SERVICE}\\Predefined Urgent Trauma\\Hospital-to-Donor Alerts};
+
+  \node[infra=rfPurple] (bc) at (-2.85, -4.45) {\textbf{BLOCKCHAIN NETWORK (EVM)}\\Solidity 0.8.20 (\texttt{RedFlow.sol}) via Ethers.js v6\\Immutable Zero-PII Keccak-256 Digests};
+  \node[infra=rfBlue]   (db) at (2.85, -4.45)  {\textbf{MONGODB DATABASE CLUSTER}\\9 Clinical Collections via Mongoose ODM\\Users, Donors, Units, Reqs, Traces, Camps};
+
+  \draw[arr] (don.east) -- ++(0.45,0) |- (m1.west);
+  \draw[arr] (stf.east) -- ++(0.35,0) |- (m2.west);
+  \draw[arr] (hsp.east) -- ++(0.35,0) |- (m4.west);
+  \draw[arr] (adm.east) -- ++(0.45,0) |- (m5.west);
+
+  \draw[arr] (app.east |- loc.west) -- (loc.west);
+  \draw[arr] (app.east |- qrs.west) -- (qrs.west);
+  \draw[arr] (app.east |- not.west) -- (not.west);
+
+  \draw[darr] (-1.9, -2.75) -- (bc.north -| -1.9, -2.75);
+  \draw[darr] (1.9, -2.75)  -- (db.north -| 1.9, -2.75);
+  \draw[arr]  (bc.east) -- (db.west);
+\end{tikzpicture}%
+}
+\caption{RedFlow Four-Tier Hybrid Web3 System Architecture Across React Client, Express Gateway, MongoDB, and EVM Ledger.}
+\label{fig:sys_arch}
+\end{figure}
+
+The architecture partitions operational responsibilities cleanly into two decoupled domains:
+\begin{enumerate}
+  \item \textit{Off-Chain Clinical and Geospatial Tier:} Built on a three-workspace monorepo combining a React~18 + Vite~5.4 Single-Page Application (SPA) with a Node.js + Express~4 REST gateway exposing 60 endpoints backed by nine Mongoose ODM collections (\texttt{User}, \texttt{Donor}, \texttt{BloodUnit}, \texttt{EmergencyRequest}, \texttt{TraceEvent}, \texttt{BlockchainTransaction}, \texttt{Camp}, \texttt{CampRegistration}, and \texttt{Notification}). MongoDB initialization enforces explicit IPv4 DNS resolution ordering (\texttt{ipv4first}) with public DNS fallbacks to eliminate SRV timeout stalls.
+  \item \textit{On-Chain Cryptographic Ledger Tier:} Implemented in Solidity~0.8.20 (\texttt{RedFlow.sol}) and invoked by an administrative server relayer via Ethers.js~v6 so hospital and blood bank personnel operate seamlessly without browser wallet extensions. Whenever transient RPC outages occur, non-fatal fallback handlers (\texttt{saveFallbackTx}) record audit logs in MongoDB without halting clinical emergencies.
+\end{enumerate}
+
+\ijsubsection{B.}{Role-Based Access Control and Dual-Layer Donor Eligibility}
+Authentication and clinical safety guards operate strictly before collection intake:
+\begin{enumerate}
+  \item \textit{Multi-Role Identity and Federated OAuth 2.0:} Public self-registration (\texttt{POST /api/auth/register}) is constrained strictly to \texttt{role='donor'}, enforcing Indian mobile regex patterns and multi-class passwords hashed via Bcrypt (cost~10). Google OAuth~2.0 ID tokens are validated server-side through \texttt{google-auth-library}, issuing 24-hour JSON Web Tokens (JWTs). Accredited hospital accounts are provisioned exclusively by authenticated administrators.
+  \item \textit{Dual-Layer MoHFW Pre-Screening and 90-Day Recovery Lock:} Prospective donors (aged 18--65~years, sequential IDs \texttt{DNR001\ldots}) complete an interactive nine-question MoHFW/NBTC questionnaire with dynamic SVG anatomical readiness feedback (\texttt{EligibilityChecker.jsx}). Before any pouch is minted, backend route logic invokes \texttt{checkDonorEligibility()}, verifying:
+  \begin{equation}
+    \Delta t_{\mathrm{days}} = \left\lfloor \frac{t_{\mathrm{now}} - t_{\mathrm{last}}}{86{,}400{,}000} \right\rfloor,\qquad
+    \mathrm{Eligible} \iff (\neg \mathrm{isFlagged}) \land \left(t_{\mathrm{last}} = \emptyset \lor \Delta t_{\mathrm{days}} \ge 90\right)
+  \end{equation}
+  where $t_{\mathrm{now}}$ and $t_{\mathrm{last}}$ represent Unix timestamps in milliseconds. Repeat donations attempted before $\Delta t_{\mathrm{days}} \ge 90$ abort immediately with HTTP~409 (\texttt{DONOR\_INELIGIBLE}), while the interactive client screener computes readiness percentage $P_{\mathrm{health}} = \mathrm{round}\!\left(\frac{1}{9}\sum_{k=1}^{9} \mathbb{I}[a_k = e_k]\times 100\right)\%$.
+  \item \textit{KYC Verification and Irreversible Deferral Flagging:} Administrators approve verified profiles on-chain via \texttt{verifyDonor} or permanently defer unsafe candidates via \texttt{flagDonor}. Plaintext deferral reasons (\texttt{flagReason}) stay off-chain inside MongoDB while only \texttt{keccak256(reason)} emits on-chain; attempts to unflag a deferred donor are blocked at HTTP~403 (\texttt{PERMANENTLY\_FLAGGED}).
+\end{enumerate}
+
+\ijsubsection{C.}{Zero-PII Privacy Boundary and Cryptographic Digest Protocol}
+To balance decentralized tamper resistance against strict healthcare confidentiality, Table~\ref{tab:zero_pii} formalizes RedFlow's off-chain versus on-chain storage isolation, and Figure~\ref{fig:bc_flow} illustrates the six-stage hashing and parity workflow.
+
+\begin{table}[H]
+\centering
+\caption{Zero-PII Off-Chain versus On-Chain Data Privacy Boundary}
+\label{tab:zero_pii}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|L{4.5cm}|L{5.6cm}|L{6.2cm}|}
+\hline
+\textbf{Data Attribute Category} & \textbf{Off-Chain MongoDB Storage} & \textbf{On-Chain RedFlow.sol State} \\
+\hline
+Name, Email, Phone, Street Address & Stored cleanly behind RBAC JWT \& Bcrypt guards & \textbf{Never written on-chain} \\
+\hline
+Deferral Clinical Note (\texttt{flagReason}) & Plaintext clinical note audited inside Donor record & Only irreversible \texttt{keccak256(reason)} logged in event \\
+\hline
+Spatial Coordinates (\texttt{lat}, \texttt{lng}, \texttt{pincode}) & Indexed for sub-millisecond Haversine triage & \textbf{Never written on-chain} \\
+\hline
+Cryptographic Integrity Commitment & Mirrored \texttt{txHash} and \texttt{BlockchainTransaction} telemetry & 32-byte \texttt{bytes32 dataHash} + verification booleans \\
+\hline
+Blood Unit Custody \& Status & Full record, QR Data URI, and append-only \texttt{TraceEvent}s & \texttt{unitId}, \texttt{dataHash}, lifecycle \texttt{status}, \texttt{msg.sender} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  stage/.style={rectangle, rounded corners=4pt, draw=black, line width=0.8pt, fill=#1!9, minimum width=2.48cm, minimum height=2.05cm, align=center, font=\tiny\rmfamily, text=black, inner sep=3.5pt},
+  badge/.style={circle, draw=black, fill=#1!18, text=black, inner sep=1.4pt, font=\scriptsize\bfseries\rmfamily},
+  blk/.style={rectangle, rounded corners=4pt, draw=black, thick, fill=white, minimum width=2.75cm, minimum height=1.35cm, align=left, font=\tiny\rmfamily, text=black, inner sep=3.5pt},
+  arr/.style={-{Stealth[length=1.8mm]}, thick, color=black}
+]
+  \node[stage=rfGreen]  (st1) at (-6.75, 2.0) {\textbf{Event Trigger}\\[2pt]Donor KYC, Bag\\Intake, Serology,\\or Custody Issue};
+  \node[stage=rfBlue]   (st2) at (-4.05, 2.0) {\textbf{Keccak-256 Digest}\\[2pt]Canonical UTF-8\\pipe string hashed\\to \texttt{bytes32}};
+  \node[stage=rfPurple] (st3) at (-1.35, 2.0) {\textbf{EVM Tx Build}\\[2pt]Ethers.js v6 signs\\relayer tx targeting\\active Chain ID};
+  \node[stage=rfOrange] (st4) at (1.35, 2.0)  {\textbf{Contract Guard}\\[2pt]\texttt{RedFlow.sol}\\enforces \texttt{onlyAdmin}\\before commit};
+  \node[stage=rfBlue]   (st5) at (4.05, 2.0)  {\textbf{State \& Event}\\[2pt]Updates mapping\\digest \& emits\\indexed log};
+  \node[stage=rfNavy]   (st6) at (6.75, 2.0)  {\textbf{Parity Verify}\\[2pt]Zero-gas \texttt{eth\_call}\\proves $H_{\mathrm{db}} = H_{\mathrm{chain}}$\\on QR scan};
+
+  \foreach \x/\n/\col in {-6.75/1/rfGreen, -4.05/2/rfBlue, -1.35/3/rfPurple, 1.35/4/rfOrange, 4.05/5/rfBlue, 6.75/6/rfNavy} {
+    \node[badge=\col] at (\x-0.96, 2.98) {\n};
+  }
+  \draw[arr] (st1) -- (st2);
+  \draw[arr] (st2) -- (st3);
+  \draw[arr] (st3) -- (st4);
+  \draw[arr] (st4) -- (st5);
+  \draw[arr] (st5) -- (st6);
+
+  \node[rectangle, rounded corners=5pt, draw=black, fill=rfBlue!5, minimum width=16.0cm, minimum height=2.2cm] (ledbg) at (0, -0.45) {};
+  \node[rectangle, rounded corners=3pt, draw=black, fill=rfBlue!15, text=black, font=\scriptsize\bfseries\rmfamily, inner sep=2.5pt] at (0, 0.58) {IMMUTABLE ZERO-PII EVM BLOCKCHAIN LEDGER};
+
+  \node[blk=rfGreen]  (bk1) at (-6.0, -0.58) {\textbf{Block N-2 (KYC)}\\Hash: \texttt{0x2a6f..8b7c}\\Tx: \texttt{verifyDonor}\\Zero PII Written};
+  \node[blk=rfBlue]   (bk2) at (-3.0, -0.58) {\textbf{Block N-1 (Intake)}\\Hash: \texttt{0x7b4e..9c1d}\\Tx: \texttt{addBloodUnit}\\Unit: \texttt{BU001 (+35d)}};
+  \node[blk=rfPurple] (bk3) at (0.0, -0.58)  {\textbf{Block N (Safe)}\\Hash: \texttt{0x9f7d..3e2a}\\Tx: \texttt{updateStatus}\\State: \texttt{available}};
+  \node[blk=rfOrange] (bk4) at (3.0, -0.58)  {\textbf{Block N+1 (Req)}\\Hash: \texttt{0x4c1a..7d6e}\\Tx: \texttt{updateStatus}\\State: \texttt{requested}};
+  \node[blk=rfBlue]   (bk5) at (6.0, -0.58)  {\textbf{Block N+2 (Issue)}\\Hash: \texttt{0x6d3b..8f1a}\\Tx: \texttt{updateStatus}\\State: \texttt{issued}};
+
+  \draw[arr] (bk1) -- (bk2);
+  \draw[arr] (bk2) -- (bk3);
+  \draw[arr] (bk3) -- (bk4);
+  \draw[arr] (bk4) -- (bk5);
+\end{tikzpicture}%
+}
+\caption{Decentralized Keccak-256 Digest Pipeline, Immutable Ledger Progression, and Zero-Gas Parity Verification.}
+\label{fig:bc_flow}
+\end{figure}
+
+Identical UTF-8 pipe-concatenation helpers operate across both the Express backend (\texttt{hashService.js}) and React client (\texttt{lib/hash.js}) prior to 256-bit Keccak hashing:
+\begin{equation}
+  H_{\mathrm{donor}} = \mathrm{Keccak256}\!\left(\mathrm{utf8}\!\left(c_{\mathrm{id}} \parallel \text{``|''} \parallel d_{\mathrm{id}} \parallel \text{``|''} \parallel g \parallel \text{``|''} \parallel t_{\mathrm{last}}\right)\right)
+\end{equation}
+\begin{equation}
+  H_{\mathrm{unit}} = \mathrm{Keccak256}\!\left(\mathrm{utf8}\!\left(c_{\mathrm{id}} \parallel \text{``|''} \parallel u_{\mathrm{id}} \parallel \text{``|''} \parallel d_{\mathrm{id}} \parallel \text{``|''} \parallel g \parallel \text{``|''} \parallel t_{\mathrm{col}} \parallel \text{``|''} \parallel t_{\mathrm{exp}} \parallel \text{``|''} \parallel \sigma_{\mathrm{test}} \parallel \text{``|''} \parallel \sigma_{\mathrm{avail}}\right)\right)
+\end{equation}
+where $c_{\mathrm{id}}$ denotes the chain identifier, $d_{\mathrm{id}}$ and $u_{\mathrm{id}}$ denote donor and blood-unit serials, $g$ denotes the ABO/Rh group, $t_{\mathrm{col}}$ and $t_{\mathrm{exp}}$ represent ISO collection/expiry dates, and $\sigma_{\mathrm{test}}, \sigma_{\mathrm{avail}}$ track serological and cold-chain state. Verification endpoints confirm custody integrity deterministically via binary parity indicator $M = \mathbb{I}[\mathrm{lower}(H_{\mathrm{db}}) = \mathrm{lower}(H_{\mathrm{chain}})] \in \{0,1\}$. Any unauthorized alteration to blood group, expiry date, or screening state invalidates parity immediately.
+
+\ijsubsection{D.}{Cold-Chain Finite State Machine and FIFO Vault Allocation}
+During collection intake, administrators mint sequential blood units (\texttt{BU001\ldots}) with high-error-correction QR Data URIs and automatic 35-day CPDA-1 expiry ($t_{\mathrm{exp}} = t_{\mathrm{col}} + 35 \times 86{,}400{,}000\text{ ms}$). Custody evolution obeys finite state machine $M_{\mathrm{fsm}} = (Q, \Sigma, \delta, \mathrm{collected}, F)$ governed by explicit transition map \texttt{VALID\_TRANSITIONS} inside \texttt{bloodUnits.js}, restricting terminal states to $F = \{\mathrm{expired}, \mathrm{rejected}, \mathrm{returned}\}$. Units failing five-panel infectious testing enter terminal \texttt{rejected} lock (HTTP~409 \texttt{TERMINAL\_STATE} on reversal attempts), while unscreened or expired units are blocked from issuance. Under emergency hospital requisitions (\texttt{REQ001\ldots}, priority ordered \texttt{critical > urgent > normal}), \texttt{requests.js} allocates compatible safe vault inventory via earliest-expiry FIFO minimization:
+\begin{equation}
+  u^* = \arg\min_{u \in \mathcal{U}(g)} u.\mathrm{expiryDate},\qquad
+  \mathcal{U}(g) = \left\{ u \;\middle|\; u.\mathrm{group}=g \land u.\mathrm{test}=\mathrm{safe} \land u.\mathrm{avail}=\mathrm{available} \land u.\mathrm{exp} > t_{\mathrm{now}} \right\}
+\end{equation}
+
+\ijsubsection{E.}{Three-Tier Geospatial Pincode Triage and Golden-Angle Dispersion}
+When cold-vault inventory is insufficient, RedFlow triggers three-tier Indian pincode geocoding across: (1) an 85-entry verified static pincode coordinate table, (2) 3-digit prefix centroids, and (3) cached external postal lookups (\texttt{api.postalpincode.in}). With Earth mean radius $R = 6{,}371\text{ km}$ and radian coordinate deltas $(\Delta\phi, \Delta\lambda)$, donor distance is ranked via Haversine geodesic calculation:
+\begin{equation}
+  a = \sin^2\!\left(\frac{\Delta\phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\!\left(\frac{\Delta\lambda}{2}\right),\qquad
+  d = \frac{\mathrm{round}\!\left(10 \cdot 2R \cdot \mathrm{atan2}(\sqrt{a}, \sqrt{1-a})\right)}{10}\text{ km}
+\end{equation}
+To eliminate overlapping map pins when multiple donors share identical urban pincodes (e.g., Hassan \texttt{573201}), \texttt{applyOffset} spirals candidate index $i \ge 1$ along the Golden Angle (137.5\textdegree{}):
+\begin{equation}
+  \theta_i = i \cdot 137.5^\circ \cdot \frac{\pi}{180},\qquad
+  \mathrm{lat}_i = \mathrm{round}_5(\mathrm{lat}_0 + r_i\cos\theta_i),\qquad
+  \mathrm{lng}_i = \mathrm{round}_5(\mathrm{lng}_0 + r_i\sin\theta_i)
+\end{equation}
+where radial offset $r_i = 0.0018 + (i \bmod 4)\cdot 0.0012$ for verified table pincodes and $0.003 + (i \bmod 4)\cdot 0.002$ for 3-digit prefix centroids.
+
+\ijsubsection{F.}{Youth Camp Mobilization, Canvas QR Certificates, and Audit Hub}
+To close the voluntary youth engagement gap, RedFlow's Youth Camp engine (\texttt{camps.js}) auto-seeds the \texttt{gech-hassan-2026} campus drive and issues sequential \texttt{CAMP-101\ldots} passes via one-click RSVPs alongside Bronze/Silver/Gold/Platinum badges. Completed donations generate dynamic \textbf{1024 $\times$ 681 PNG} certificates (\texttt{OfficialDonationCertificate.jsx}) stamping dynamic certificate serials and issue dates at $(785,46)$, cursive \textit{Great Vibes} typography at $(512,342)$, and an embedded live verification QR code pointing to \texttt{/verify/:targetId}. Public zero-auth scanners tolerate certificate prefixes (\texttt{RF-2026-BUxxx}) via regex normalization before recomputing $H_{\mathrm{db}}$ and verifying parity against smart contract getters. Simultaneously, an access-key-protected (\texttt{RF2026}) Blockchain Audit Hub provides fleet-wide integrity sweeps (\texttt{/scan-all}), controlled tamper mutation simulation (\texttt{/tamper-test/:recordId}), and single-click self-healing state restoration (\texttt{/restore/:recordId}).
+
+% ==============================================================================
+% IV. IMPLEMENTATION, BENCHMARKING, AND EVALUATION
+% ==============================================================================
+\ijsection{IV.}{IMPLEMENTATION, BENCHMARKING, AND EVALUATION}
+
+\ijsubsection{A.}{Experimental Setup and Verification Harness}
+All functional tests, EVM gas measurements, micro-benchmarks, and live HTTP latency timings were conducted locally under reproducible instrumentation:
+\begin{enumerate}
+  \item \textit{Evaluation Workstation Hardware:} AMD Ryzen~3~7320U processor with Radeon Graphics, 7.28~GB usable physical RAM, Microsoft Windows~11 Home 64-bit (Build~26300), Node.js~v24.18.0, and npm~v11.16.0.
+  \item \textit{EVM \& Persistence Configuration:} \texttt{RedFlow.sol} compiled under Solidity~0.8.20 (optimizer enabled, runs~=~200) and executed on Hardhat EVM (Chain ID~31337), paired with a local MongoDB instance (\texttt{127.0.0.1:27017}) managed via Mongoose~8.5.2.
+  \item \textit{Verification Suites \& Instrumentation:} End-to-end functional workflows (\texttt{TC-01} to \texttt{TC-14}) were exercised over live Express HTTP routes via \texttt{supertest}~7.0.0 with zero mocked security bypasses; computational kernels were evaluated across 10,000-iteration Node.js loops; and SPA renders were validated in Microsoft Edge (1440 $\times$ 900).
+\end{enumerate}
+
+\ijsubsection{B.}{Smart Contract Bytecode Footprint and EVM Gas Analysis}
+Upon compilation, \texttt{RedFlow.sol} produces strictly \textbf{5,152~bytes} of deployed bytecode, consuming only \textbf{20.96\%} of Ethereum's 24,576-byte EIP-170 contract limit and deploying at 1,210,912~gas (22.12~ms locally). Table~\ref{tab:gas_bench} and Figure~\ref{fig:gas_chart} detail measured gas expenditure across every administrative mutating call and public view reader.
+
+\begin{table}[H]
+\centering
+\caption{Measured RedFlow.sol Deployment and Transaction Gas Consumption on Hardhat EVM}
+\label{tab:gas_bench}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|L{6.1cm}|R{2.4cm}|R{2.1cm}|L{5.5cm}|}
+\hline
+\textbf{Smart Contract Operation} & \textbf{Gas Used} & \textbf{Latency (ms)} & \textbf{Access Guard / Empirical Outcome} \\
+\hline
+Deploy \texttt{RedFlow.sol} (5,152~bytes) & 1,210,912 & 22.12 & Initialized \texttt{deployer = msg.sender} \\
+\hline
+\texttt{addAdmin(address)} & 46,171 & 5.04 & Non-deployer call cleanly reverted \\
+\hline
+\texttt{verifyDonor(donorId, donorHash)} & 96,111 & 22.54 & Zero-PII KYC digest \& verified flag stored \\
+\hline
+\texttt{flagDonor(donorId, true, reasonHash)} & 59,855 & 3.27 & Non-admin call cleanly reverted \\
+\hline
+\texttt{addBloodUnit(unitId, hash, "collected")} & 140,478 & 3.72 & Duplicate \texttt{unitId} overwrite reverted \\
+\hline
+\texttt{updateBloodUnitStatus("testing")} & 49,554 & 2.98 & Non-existent \texttt{unitId} reverted \\
+\hline
+\texttt{updateBloodUnitStatus("available")} & 46,790 & 2.82 & Cold-vault storage release updated \\
+\hline
+\texttt{updateBloodUnitStatus("requested")} & 46,790 & 3.26 & Emergency FIFO reservation updated \\
+\hline
+\texttt{updateBloodUnitStatus("issued")} & 46,754 & 2.96 & Final transfusion custody hash logged \\
+\hline
+\texttt{getDonorHash} + \texttt{getBloodUnitHash} & 0 (View Read) & 13.76 & Combined \texttt{eth\_call} parity (\texttt{match=true}) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=14.4cm,
+  height=5.2cm,
+  bar width=20pt,
+  enlarge x limits=0.11,
+  title style={font=\small\bfseries\rmfamily, color=black},
+  title={Hardhat EVM Smart Contract Gas Consumption Across Core Routines},
+  ylabel={Execution Cost (Gas Units)},
+  symbolic x coords={addAdmin, verifyDonor, flagDonor, addUnit, updTest, updAvail, updIssue},
+  xtick=data,
+  xticklabels={\texttt{addAdmin}, \texttt{verifyDonor}, \texttt{flagDonor}, \texttt{addBloodUnit}, \texttt{update("test")}, \texttt{update("avail")}, \texttt{update("issue")}},
+  x tick label style={rotate=15, anchor=east, font=\scriptsize\rmfamily, color=black},
+  ymin=0, ymax=180000,
+  scaled y ticks=base 10:-3,
+  ytick scale label code/.code={Gas ($\times 10^3$)},
+  point meta=rawy,
+  nodes near coords={\pgfmathprintnumber[fixed, precision=0]{\pgfplotspointmeta}},
+  nodes near coords style={font=\scriptsize\bfseries\rmfamily, color=black},
+  ymajorgrids=true,
+  grid style={draw=gray!35}
+]
+\addplot[fill=prepaiBlue!25, draw=black] coordinates {
+  (addAdmin,46171) (verifyDonor,96111) (flagDonor,59855) (addUnit,140478) (updTest,49554) (updAvail,46790) (updIssue,46754)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Measured Hardhat EVM Gas Expenditure Across State-Mutating Smart Contract Routines.}
+\label{fig:gas_chart}
+\end{figure}
+
+State-mutating routines consume tightly bounded gas ranging from 46,171 to 140,478~units (completing under 23~ms locally), whereas public provenance verification getters (\texttt{getDonorHash}, \texttt{getBloodUnitHash}) execute as read-only \texttt{eth\_call} operations incurring \textbf{zero gas cost}, validating practical public scalability.
+
+\ijsubsection{C.}{End-to-End Integration Verification, Engine Throughput, and Spatial Dispersion}
+All 14 end-to-end integration test cases (\texttt{TC-01} to \texttt{TC-14}) passed (14/14, 100\%), verifying weak-password rejection (\texttt{TC-01}, 133.23~ms), RBAC denial (\texttt{TC-02}, 18.65~ms), donor KYC anchoring (\texttt{TC-03}, 174.69~ms), irreversible deferral blocking HTTP~403 (\texttt{TC-04}, 96.09~ms), 90-day guard enforcement HTTP~409 (\texttt{TC-05}, 17.82~ms), +35-day unit intake (\texttt{TC-06}, 232.51~ms), FSM \& five-panel locks (\texttt{TC-07}--\texttt{08}, 88.99~ms and 137.78~ms), FIFO/geo triage (\texttt{TC-09}, 120.83~ms), hospital alerts \& Youth Camp passes (\texttt{TC-10}--\texttt{11}, 37.10~ms and 41.90~ms), custody dispatch (\texttt{TC-12}, 156.64~ms), prefix-tolerant public QR verification (\texttt{TC-13}, 99.58~ms), and tamper detection with database restoration (\texttt{TC-14}, 286.65~ms).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.7cm, height=5.2cm,
+  title style={font=\scriptsize\bfseries\rmfamily},
+  title={Golden-Angle (137.5\textdegree{}) Pincode Dispersion},
+  xlabel={Longitude Offset $\Delta\mathrm{lng}$ ($\mathrm{deg}\times 10^{-3}$)},
+  ylabel={Latitude Offset $\Delta\mathrm{lat}$ ($\mathrm{deg}\times 10^{-3}$)},
+  xmin=-6.5, xmax=6.5, ymin=-6.5, ymax=6.5,
+  grid=both, grid style={gray!30},
+  legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west}
+]
+  \draw[dashed, gray] (axis cs:0,0) circle [radius=5.4];
+  \addplot[only marks, mark=*, mark size=2.3pt, color=rfBlue] coordinates {
+    (2.03,-2.21) (-4.18,0.37) (4.28,3.29) (-0.31,-1.77)
+    (-1.61,2.53) (4.06,-1.09) (-4.79,-2.49) (0.62,1.69)
+    (1.15,-2.77) (-3.81,1.77) (5.15,1.62) (-0.9,-1.56)
+  };
+  \addlegendentry{Dispersed Donors ($i=1\ldots 12$)}
+  \addplot[only marks, mark=triangle*, mark size=2.8pt, color=rfRed] coordinates {(0,0)};
+  \addlegendentry{Centroid (\texttt{573201})}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=8.4cm, height=5.2cm,
+  bar width=7.5pt,
+  title style={font=\scriptsize\bfseries\rmfamily},
+  title={Integration Test Latencies (\texttt{TC-01}--\texttt{TC-14}, 100\% Pass)},
+  ylabel={Measured Time (ms)},
+  symbolic x coords={T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14},
+  xtick=data,
+  xticklabels={1,2,3,4,5,6,7,8,9,10,11,12,13,14},
+  xlabel={Test Case (\texttt{TC-01} to \texttt{TC-14})},
+  ymin=0, ymax=330,
+  ymajorgrids=true, grid style={gray!30}
+]
+  \addplot[fill=rfGreen!35, draw=black] coordinates {
+    (T1,133.23) (T2,18.65) (T3,174.69) (T4,96.09) (T5,17.82) (T6,232.51) (T7,88.99)
+    (T8,137.78) (T9,120.83) (T10,37.10) (T11,41.90) (T12,156.64) (T13,99.58) (T14,286.65)
+  };
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Left: Mathematical Golden-Angle (137.5\textdegree{}) Pincode Dispersion Around Centroid (\texttt{573201}); Right: Measured End-to-End Integration Response Times Across \texttt{TC-01} to \texttt{TC-14}.}
+\label{fig:spatial_tc}
+\end{figure}
+
+Figure~\ref{fig:spatial_tc} illustrates both the collision-free Golden-Angle (137.5\textdegree{}) radial dispersion computed from Equation~(6) and the measured wall-clock latencies across all 14 integration checks. Complementing test execution, Table~\ref{tab:api_bench} and Figure~\ref{fig:endpoint_chart} summarize core engine micro-benchmarks and live HTTP endpoint latencies.
+
+\begin{table}[H]
+\centering
+\caption{Core Engine Micro-Benchmark Throughput and Live HTTP Endpoint Latency Measurements}
+\label{tab:api_bench}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|L{6.2cm}|R{3.2cm}|L{6.9cm}|}
+\hline
+\textbf{Evaluated Subsystem / Live HTTP Endpoint} & \textbf{Measured Timing} & \textbf{Observed Execution Scope \& Clinical Outcome} \\
+\hline
+Static Pincode Lookup (85-Entry Table) & 11.338~ms / 10k ops & $\approx 1.13\,\mu\text{s}$ per synchronous coordinate lookup \\
+\hline
+Haversine Great-Circle Geodesic Distance & 4.683~ms / 10k ops & $\approx 0.47\,\mu\text{s}$ per pairwise spatial distance evaluation \\
+\hline
+Deterministic Unit Keccak-256 Digest & 181.546~ms / 10k ops & $\approx 18.15\,\mu\text{s}$ per full-record hash serialization \\
+\hline
+\texttt{POST /api/donor-search/nearby} & 15.12~ms (HTTP 200) & Ranked compatible Hassan donors via pincode \& Haversine \\
+\hline
+\texttt{GET /api/dashboard/admin} & 40.72~ms (HTTP 200) & Aggregated live blood-group inventory \& recent txs \\
+\hline
+\texttt{GET /api/verify/BU001} (Zero-Auth) & 43.83~ms (HTTP 200) & Off-chain digest recompute + live EVM \texttt{eth\_call} parity \\
+\hline
+\texttt{POST /api/blockchain/scan-all} & 458.32~ms (HTTP 200) & Full fleet integrity sweep across all 14 records \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  ymode=log,
+  log basis y=10,
+  width=13.6cm,
+  height=4.8cm,
+  bar width=26pt,
+  enlarge x limits=0.18,
+  title style={font=\small\bfseries\rmfamily, color=black},
+  title={Live Express + MongoDB + EVM Endpoint Latency Benchmark (Log Scale)},
+  ylabel={Latency (ms, Log Scale)},
+  symbolic x coords={nearby, dash, verify, scan},
+  xtick=data,
+  xticklabels={\texttt{POST /donor-search/nearby}, \texttt{GET /dashboard/admin}, \texttt{GET /verify/BU001} (QR), \texttt{POST /blockchain/scan-all}},
+  ymin=5, ymax=1800,
+  point meta=rawy,
+  nodes near coords={\pgfmathprintnumber[fixed, precision=2]{\pgfplotspointmeta}~ms},
+  nodes near coords style={font=\scriptsize\bfseries\rmfamily, color=black},
+  ymajorgrids=true,
+  grid style={draw=gray!35}
+]
+\addplot[fill=rfBlue!25, draw=black] coordinates {
+  (nearby,15.12) (dash,40.72) (verify,43.83) (scan,458.32)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Measured Live HTTP Endpoint Latencies Across Donor Geolocation, Admin Telemetry, Zero-Auth QR Verify, and Fleet Audit Scan.}
+\label{fig:endpoint_chart}
+\end{figure}
+
+\ijsubsection{D.}{Architectural Comparison with Existing Approaches}
+Table~\ref{tab:cap_matrix} compares RedFlow's implemented capabilities against paper registers, centralized regional portals (such as e-RaktKosh), and prior blockchain literature reviewed in Section~II~\cite{ref:agrawal2023}--\cite{ref:das2020}. Whereas earlier blockchain designs focused narrowly on asset logging or symmetric encryption overhead, RedFlow unifies Zero-PII EVM digest commitments, automated clinical safety guards (90-day lockout + 9-question MoHFW screener), 35-day FIFO dispatching, Golden-Angle pincode triage, dynamic Canvas appreciation certificates, and interactive tamper recovery in one coherent full-stack platform.
+
+\begin{table}[H]
+\centering
+\caption{Architectural Capability Comparison: Legacy Registers, Centralized Portals, Prior Works, and RedFlow}
+\label{tab:cap_matrix}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|L{4.8cm}|C{2.4cm}|C{2.7cm}|C{2.9cm}|C{3.2cm}|}
+\hline
+\textbf{Evaluation Dimension} & \textbf{Legacy Paper / DB} & \textbf{Centralized Portal (e-RaktKosh)} & \textbf{Prior Works [1]--[5]} & \textbf{RedFlow (This Work)} \\
+\hline
+Immutable Custody Proofs & Not Supported & Not Supported & Supported & \textbf{Supported (Keccak-256)} \\
+\hline
+Strict Zero-PII Ledger Boundary & Partial & N/A (Centralized) & Partial (AES / Off-Chain) & \textbf{Supported (Off-Chain PII)} \\
+\hline
+90-Day + 9-Q Eligibility Guard & Manual Only & Partial & Not Supported & \textbf{Supported (HTTP 409)} \\
+\hline
+CPDA-1 35-Day FIFO Dispatch & Manual Only & Partial & Not Supported & \textbf{Supported (Earliest Expiry)} \\
+\hline
+Pincode Haversine + 137.5\textdegree{} Map & Not Supported & District Lookup & Not Supported & \textbf{Supported (85-Entry + Cache)} \\
+\hline
+Youth Camp + Dynamic QR Cert & Paper Cards & Static Portal & Not Supported & \textbf{Supported (1024$\times$681 PNG)} \\
+\hline
+Interactive Tamper Simulation & Not Supported & Not Supported & Not Supported & \textbf{Supported (\texttt{RF2026} Hub)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\ijsubsection{E.}{Engineering Challenges and Operational Boundaries}
+Static code inspection and burst testing surfaced several practical engineering boundaries that guide production deployment:
+\begin{enumerate}
+  \item \textit{Burst Nonce Contention under Relayer Calls:} Sequential mutating API calls spaced below 250~ms during burst test scenarios encountered Ethers~v6 RPC provider cache hits triggering \texttt{NONCE\_EXPIRED}. Non-fatal fallback logging maintained hospital availability during transient drops, while wrapping the single administrative relayer signer inside Ethers' \texttt{NonceManager} serializes concurrent bursts cleanly.
+  \item \textit{Default Fallback Chain ID Consistency:} Fallback chain identifier literals differ across legacy modules when environment configuration is omitted (\texttt{11155111} in \texttt{donors.js}/\texttt{.env}, \texttt{5777} in \texttt{bloodUnits.js}/\texttt{verify.js}, and \texttt{1337} in \texttt{hardhat.config.js}); enforcing a single uniform \texttt{CHAIN\_ID} variable across all three workspaces guarantees strict digest parity.
+  \item \textit{Volatile Watchdog Buffer and Audit Endpoint Guards:} Tamper simulation snapshots and active Watchdog alerts currently reside inside Express process memory and reset on service restart; moreover, production deployments should bind \texttt{/tamper-test} and \texttt{/restore} endpoints behind explicit server-side \texttt{auth} + \texttt{role(['admin'])} JWT verification beyond the UI passcode \texttt{RF2026}.
+  \item \textit{On-Demand Expiry Sweeps and External Geocoding:} Automatic 35-day CPDA-1 expiry transitions execute on request (\texttt{GET /api/blood-units/refresh-expiry}) rather than via an autonomous midnight scheduler, and previously unseen Indian pincodes depend on outbound reachability to \texttt{api.postalpincode.in} prior to local in-memory caching.
+\end{enumerate}
+
+% ==============================================================================
+% V. CONCLUSION
+% ==============================================================================
+\ijsection{V.}{CONCLUSION}
+
+In this paper, we presented \textbf{RedFlow}, a deployed four-tier hybrid Web3 blood supply ecosystem uniting off-chain MongoDB clinical responsiveness with Zero-PII Ethereum smart-contract immutability. By strictly isolating personally identifiable metadata and confidential clinical deferral notes off-chain while anchoring deterministic pipe-delimited Keccak-256 commitments inside \texttt{RedFlow.sol} (5,152-byte bytecode), RedFlow prevents silent database tampering while allowing zero-gas public QR provenance verification within 43.83~ms.
+
+Across its integrated workflows, RedFlow enforces automated clinical safety and rapid emergency response: (1) nine-question MoHFW pre-screening paired with hard backend 90-day recovery lockouts and terminal serology states; (2) 35-day CPDA-1 FIFO vault dispatching backed by three-tier Indian pincode geocoding, Haversine ranking (15.12~ms live triage), and Golden-Angle (137.5\textdegree{}) marker dispersion; and (3) Youth Camp drive tokenization alongside dynamic 1024 $\times$ 681 Canvas appreciation certificates and a key-gated Tamper Watchdog Audit Hub achieving a 100\% pass rate across all 14 integration test scenarios.
+
+Future engineering work will focus on: (i) federating transaction signing across multi-institution hospital wallets via \texttt{addAdmin(address)} and serialized nonce managers; (ii) persisting Watchdog alerts inside MongoDB alongside autonomous midnight expiry cron jobs; (iii) integrating IoT 2\textdegree{}C--6\textdegree{}C cold-chain thermal telemetry probes directly with on-chain excursion proofs; (iv) extending whole-blood tracking to separated components (Packed Red Blood Cells, Platelets, and Fresh Frozen Plasma); and (v) packaging campus intake and \texttt{/verify/:unitId} scanners as installable Progressive Web Applications.
+
+% ==============================================================================
+% REFERENCES (IEEE JOURNAL FORMAT MATCHING REFERENCE PAPER 7.7pt)
+% ==============================================================================
+\vspace{8pt}
+\begin{center}
+  {\fontsize{9.8}{12.8}\selectfont\bfseries REFERENCES}
+\end{center}
+\vspace{2pt}
+
+{\fontsize{7.7}{10.3}\selectfont
+\makeatletter
+\renewenvironment{thebibliography}[1]{%
+  \list{\@biblabel{\@arabic\c@enumiv}}{%
+    \settowidth\labelwidth{\@biblabel{#1}}%
+    \setlength{\leftmargin}{17.5pt}%
+    \setlength{\labelsep}{3.5pt}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\topsep}{0pt}%
+    \@openbib@code
+    \usecounter{enumiv}%
+    \let\p@enumiv\@empty
+    \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy
+  \clubpenalty4000
+  \widowpenalty4000%
+  \sfcode`\.\@m}
+{\endlist}
+\makeatother
+\begin{thebibliography}{12}
+\bibitem{ref:agrawal2023} A. Agrawal, A. M. Jain, S. N. Rathod, S. P. Shah, and N. Y. Suvarna, ``Blood Management System Using Blockchain,'' \textit{Mapana -- Journal of Sciences}, vol. 22, Special Issue 2, pp. 349--361, 2023.
+\bibitem{ref:kotian2024} M. Kotian, T. Raut, P. Malvia, N. Walunj, and M. Pathak, ``Blood Chain: Blockchain Based Blood Registry and Supply System,'' \textit{International Research Journal of Engineering and Technology (IRJET)}, vol. 11, no. 4, pp. 2023--2028, Apr. 2024.
+\bibitem{ref:sevinc2024} A. Sevin\c{c} and F. \"{O}zyurt, ``A Blockchain-Based Blood Donation System: Enhancing Transparency, Accountability, and Sustainability in Healthcare,'' \textit{Healthcraft Frontiers}, vol. 2, no. 3, pp. 139--149, 2024.
+\bibitem{ref:priya2023} E. S. Priya and R. Priya, ``Data Encryption of Blood-chain Data in Blockchain Network,'' in \textit{Proc. Int. Conf. on Networking and Communications (ICNWC)}, IEEE, 2023.
+\bibitem{ref:anitha2025} Anitha P, G. Raghu, K. S. Vaishnavi, A. Acharya U, and H. A. Devoor, ``Block Chain Based Blood Donation Tracking System,'' in \textit{Proc. Int. Conf. on Emerging Technologies in Electronics and Green Energy (ICETEG)}, IEEE, 2025.
+\bibitem{ref:das2020} H. D. Das, R. Ahmed, N. Smrity, and L. Islam, ``BDonor: A Geo-localised Blood Donor Management System Using Mobile Crowdsourcing,'' in \textit{Proc. IEEE Int. Conf. on Communication Systems and Network Technologies (CSNT)}, pp. 313--318, 2020.
+\bibitem{ref:meity} Government of India, ``Blockchain for Blood Bank Management System,'' National Blockchain Project, Ministry of Electronics and Information Technology (MeitY), India, Blockchain Blood Bank Case Study.
+\bibitem{ref:nakamoto2008} S. Nakamoto, ``Bitcoin: A Peer-to-Peer Electronic Cash System,'' 2008.
+\bibitem{ref:buterin2013} V. Buterin, ``Ethereum White Paper: A Next-Generation Smart Contract and Decentralized Application Platform,'' 2013.
+\bibitem{ref:swan2015} M. Swan, \textit{Blockchain: Blueprint for a New Economy}, 1st ed. Sebastopol, CA, USA: O'Reilly Media, 2015.
+\bibitem{ref:stallings2017} W. Stallings, \textit{Cryptography and Network Security: Principles and Practice}, 7th ed. Pearson Education, 2017.
+\bibitem{ref:antonopoulos2018} A. M. Antonopoulos, \textit{Mastering Ethereum: Building Smart Contracts and DApps}. Sebastopol, CA, USA: O'Reilly Media, 2018.
+\end{thebibliography}}
+
+\end{document}

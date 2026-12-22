@@ -1,0 +1,517 @@
+\chapter{SYSTEM ARCHITECTURE AND DETAILED DESIGN}
+
+\section{High-Level System Architecture}
+RedFlow is engineered around a unified four-tier hybrid Web3 architecture uniting client presentation, RESTful application logic, MongoDB clinical persistence, and an EVM cryptographic verification ledger (\texttt{RedFlow.sol}). All clinical workflows execute at sub-second speed off-chain, while immutable Keccak-256 commitments preserve Zero-PII custody auditability on-chain. Figure~\ref{fig:sys_arch} illustrates the overall system architecture connecting all participating actors, core application modules, backend support services, MongoDB data collections, and the Ethereum blockchain network.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  actor/.style={rectangle, rounded corners=6pt, draw=black, line width=0.9pt, fill=#1!10, text width=3.85cm, minimum height=1.65cm, align=left, font=\scriptsize\rmfamily, text=black, inner sep=5pt},
+  corebox/.style={rectangle, rounded corners=8pt, draw=black, line width=1.1pt, fill=rfBlue!6, minimum width=7.5cm, minimum height=5.8cm},
+  mod/.style={rectangle, rounded corners=5pt, draw=black, thick, fill=white, text width=2.8cm, minimum height=1.2cm, align=center, font=\scriptsize\bfseries\rmfamily, text=black},
+  svc/.style={rectangle, rounded corners=6pt, draw=black, line width=0.9pt, fill=#1!10, text width=3.85cm, minimum height=1.4cm, align=left, font=\scriptsize\rmfamily, text=black, inner sep=5pt},
+  infra/.style={rectangle, rounded corners=6pt, draw=black, line width=0.9pt, fill=#1!10, text width=4.4cm, minimum height=1.65cm, align=center, font=\scriptsize\rmfamily, text=black, inner sep=5pt},
+  arr/.style={<->, >={Stealth[length=2mm]}, thick, color=black},
+  darr/.style={-{Stealth[length=2mm]}, thick, color=black}
+]
+  % Center core box
+  \node[corebox] (app) at (0, 0) {};
+  \node[font=\small\bfseries\rmfamily, color=black] at (0, 2.48) {RedFlow Application (React 18 + Express 4)};
+
+  % Internal modules (symmetric 2+2+1 clean layout)
+  \node[mod] (m1) at (-1.7, 1.35) {Donor KYC \&\\90-Day Guard};
+  \node[mod] (m2) at (1.7, 1.35)  {Cold-Chain Inventory\\\& FIFO Allocator};
+  \node[mod] (m3) at (-1.7, -0.2) {QR Tracking \&\\Canvas Certificates};
+  \node[mod] (m4) at (1.7, -0.2)  {Location-Based\\Donor Search};
+  \node[mod, text width=6.2cm] (m5) at (0, -1.75) {Role Dashboards, Youth Camps \& Tamper Audit Hub};
+
+  % Left Actors
+  \node[actor=rfGreen]  (don) at (-7.1, 2.75) {\textbf{DONOR}\\• Register / Login / OAuth\\• 9-Q Screener \& History\\• Youth Camps \& QR Certs};
+  \node[actor=rfBlue]   (stf) at (-7.1, 0.8)  {\textbf{SMPS / BLOOD BANK ADMIN}\\• Verify / Flag Donor KYC\\• Mint \& Screen Units (\texttt{BUxxx})\\• FIFO Dispatch \& Camps};
+  \node[actor=rfOrange] (hsp) at (-7.1, -1.15){\textbf{HOSPITAL}\\• Search Compatible Donors\\• Submit Urgent \texttt{REQxxx}\\• Track Allocated Units};
+  \node[actor=rfPurple] (adm) at (-7.1, -3.1) {\textbf{SYSTEM AUDITOR / ADMIN}\\• Onboard Hospitals (RBAC)\\• Audit Hub (\texttt{RF2026})\\• Tamper Watchdog \& Restore};
+
+  % Right Support Services
+  \node[svc=rfGreen]  (loc) at (7.1, 1.65)  {\textbf{GEOLOCATION SERVICE}\\Indian Pincodes (85-Entry Table)\\Haversine km \& 137.5° Spread};
+  \node[svc=rfBlue]   (qrs) at (7.1, -0.15) {\textbf{QR \& CERTIFICATE SERVICE}\\Generate Pouch QRs \& Canvas\\Certificates; Public Verify API};
+  \node[svc=rfOrange] (not) at (7.1, -1.95) {\textbf{NOTIFICATION SERVICE}\\Dispatch Predefined Urgent\\Hospital-to-Donor Alerts};
+
+  % Bottom Infrastructure
+  \node[infra=rfPurple] (bc) at (-2.75, -4.65) {\textbf{BLOCKCHAIN NETWORK (EVM)}\\Solidity 0.8.20 (\texttt{RedFlow.sol}) via Ethers.js v6\\Immutable Zero-PII Keccak-256 Hashes};
+  \node[infra=rfBlue]   (db) at (2.75, -4.65)  {\textbf{MONGODB DATABASE CLUSTER}\\9 Clinical Collections via Mongoose ODM\\Users, Donors, Units, Reqs, Traces, Camps};
+
+  % Clean Orthogonal Connectors
+  \draw[arr] (don.east) -- ++(0.45,0) |- (m1.west);
+  \draw[arr] (stf.east) -- ++(0.35,0) |- (m2.west);
+  \draw[arr] (hsp.east) -- ++(0.35,0) |- (m4.west);
+  \draw[arr] (adm.east) -- ++(0.45,0) |- (m5.west);
+
+  \draw[arr] (app.east |- loc.west) -- (loc.west);
+  \draw[arr] (app.east |- qrs.west) -- (qrs.west);
+  \draw[arr] (app.east |- not.west) -- (not.west);
+
+  \draw[darr] (-1.9, -2.9) -- (bc.north -| -1.9, -2.9);
+  \draw[darr] (1.9, -2.9)  -- (db.north -| 1.9, -2.9);
+  \draw[arr]  (bc.east) -- (db.west);
+\end{tikzpicture}%
+}
+\caption{RedFlow System Architecture Diagram}
+\label{fig:sys_arch}
+\end{figure}
+
+\section{Detailed Module Decomposition}
+RedFlow decomposes clinical, geospatial, campus, and cryptographic operations into eight cohesive software modules spanning Express services and React views:
+
+\subsection{Module 1: Identity, RBAC, and Federated OAuth Engine}
+Manages public donor signup with password/mobile validation, cost-10 Bcrypt hashing, Google OAuth~2.0 ID verification (\texttt{POST /api/auth/google}), admin-only hospital onboarding, and 24-hour signed JWT sessions enforced via \texttt{auth.js} and \texttt{role.js}.
+
+\subsection{Module 2: MoHFW Pre-Screener and 90-Day Interval Engine}
+Provides client-side nine-question clinical readiness scoring (\texttt{EligibilityChecker.jsx}) with dynamic SVG feedback, paired seamlessly with authoritative backend interval validation (\texttt{eligibilityService.js}) enforcing a 90-day recovery window between donations.
+
+\subsection{Module 3: Donor KYC Verification and Recognition Tiers}
+Generates sequential donor identifiers (\texttt{DNR001…}), commits Zero-PII donor digests via \texttt{verifyDonor} or permanent bans via \texttt{flagDonor}, and unlocks four recognition milestones (Bronze, Silver, Gold, Platinum).
+
+\subsection{Module 4: Cold-Chain Inventory FSM and 5-Panel Screening}
+Mints serialized blood units (\texttt{BU001…}) carrying automatic +35-day CPDA-1 expiry deadlines, QR Data URIs, five-panel lab clearance (\texttt{safe}/\texttt{rejected}), strict state-machine validation (\texttt{VALID\_TRANSITIONS}), and append-only \texttt{TraceEvent} logs.
+
+\subsection{Module 5: Priority Requisition and FIFO Emergency Allocation}
+Ranks hospital requisitions (\texttt{critical > urgent > normal}) and matches earliest-expiring safe cold-vault bags first (\texttt{sort(\{expiryDate: 1\})}), invoking backup geospatial searches if stock is depleted.
+
+\subsection{Module 6: Geospatial Indian Pincode Engine and Urgent Dispatch}
+Resolves 6-digit Indian pincodes across a synchronous 85-entry table, 3-digit prefix map, and cached India Post lookups; ranks donors via Haversine distance; applies Golden-Angle (137.5°) coordinate dispersion; and routes hospital alerts.
+
+\subsection{Module 7: Youth Camp Mobilization and Dynamic Canvas Certificates}
+Publishes campus blood drives (default \texttt{gech-\allowbreak hassan-\allowbreak 2026}), issues sequential \texttt{CAMP-101…} RSVP tokens, and renders 1024 × 681 Canvas PNG donor certificates with cursive typography and scannable QR verification codes.
+
+\subsection{Module 8: Zero-Auth Public Verification and Audit Hub}
+Serves public prefix-tolerant verification (\texttt{/api/verify/:unitId}) comparing database digests against EVM commitments alongside the \texttt{RF2026}-protected Audit Hub supporting tamper simulation and restoration.
+
+\section{Operational Flow and Layered System Modeling}
+
+\subsection{System Block Architecture}
+Figure~\ref{fig:block_diag} illustrates RedFlow's five-layer system block architecture, detailing data transformation across presentation, Express service processing, MongoDB document persistence, Solidity EVM validation, and QR certificate verification, alongside the end-to-end verification feedback path.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  ltag/.style={rectangle, rounded corners=5pt, draw=black, line width=0.9pt, fill=#1!16, text=black, text width=3.05cm, minimum height=1.25cm, align=center, font=\scriptsize\bfseries\rmfamily},
+  lbox/.style={rectangle, rounded corners=6pt, draw=black, line width=0.9pt, fill=#1!7, text=black, text width=8.6cm, minimum height=1.35cm, align=center, font=\scriptsize\rmfamily, inner sep=4pt},
+  darr/.style={-{Stealth[length=2mm]}, thick, color=black},
+  side/.style={rectangle, rounded corners=6pt, draw=black, line width=0.9pt, fill=rfBlue!8, text=black, text width=2.9cm, minimum height=5.8cm, align=left, font=\scriptsize\rmfamily, inner sep=5pt}
+]
+  % 5 Horizontal Layers
+  \node[ltag=rfBlue]   (t1) at (-6.35, 4.8) {1. USER\\INTERFACE LAYER};
+  \node[lbox=rfBlue]   (b1) at (0.2, 4.8)   {\textbf{React 18 + Vite 5.4 Single-Page Application}\\Voluntary Donor \ |\ SMPS Admin \ |\ Accredited Hospitals \ |\ Public Verifier};
+
+  \node[ltag=rfGreen]  (t2) at (-6.35, 3.0) {2. APPLICATION\\PROCESSING LAYER};
+  \node[lbox=rfGreen]  (b2) at (0.2, 3.0)   {\textbf{Node.js + Express 4 Service Gateway (60 REST API Routes)}\\Auth/RBAC \ |\ 90-Day Guard \ |\ Cold-Chain FSM \ |\ FIFO \& GIS \ |\ Youth Camps};
+
+  \node[ltag=rfPurple] (t3) at (-6.35, 1.2) {3. DATABASE\\LAYER};
+  \node[lbox=rfPurple] (b3) at (0.2, 1.2)   {\textbf{MongoDB + Mongoose 8.5 Persistence (9 Collections)}\\Users, Donors, BloodUnits, EmergencyReqs, TraceEvents, Camps \& Alerts};
+
+  \node[ltag=rfOrange] (t4) at (-6.35, -0.6) {4. BLOCKCHAIN\\LAYER};
+  \node[lbox=rfOrange] (b4) at (0.2, -0.6)  {\textbf{Ethereum EVM + Solidity 0.8.20 (\texttt{RedFlow.sol} via Ethers.js v6)}\\Immutable Zero-PII Keccak-256 Digests \ |\ Donor KYC \& Custody Proofs};
+
+  \node[ltag=rfRed]    (t5) at (-6.35, -2.4) {5. QR \& AUDIT\\LAYER};
+  \node[lbox=rfRed]    (b5) at (0.2, -2.4)  {\textbf{QRCode \& 1024 × 681 Canvas Engine + Audit Hub (\texttt{RF2026})}\\Pouch QR Data URIs \ |\ Dynamic Certs \ |\ Prefix Verify \ |\ Tamper Watchdog};
+
+  % Right Verification Loop Sidebar
+  \node[side] (qrside) at (6.7, 1.2) {\textbf{VERIFICATION LOOP}\\[4pt]• Scan Pouch or Cert QR\\• Query \texttt{/verify/:id}\\• Compute $H_{\mathrm{db}}$ Digest\\• Compare EVM Hash\\• Detect \& Restore Drift};
+
+  % Connections
+  \draw[thin, color=black!50] (t1.east) -- (b1.west);
+  \draw[thin, color=black!50] (t2.east) -- (b2.west);
+  \draw[thin, color=black!50] (t3.east) -- (b3.west);
+  \draw[thin, color=black!50] (t4.east) -- (b4.west);
+  \draw[thin, color=black!50] (t5.east) -- (b5.west);
+
+  \draw[darr] (b1.south) -- (b2.north);
+  \draw[darr] (b2.south) -- (b3.north);
+  \draw[darr] (b3.south) -- (b4.north);
+  \draw[darr] (b4.south) -- (b5.north);
+
+  \draw[darr] (qrside.north) |- (b2.east);
+  \draw[darr] (qrside.south) |- (b5.east);
+  \draw[darr] (b1.east) -- ++(0.3,0) |- (qrside.west);
+
+  % Bottom Linear Flow Strip
+  \node[rectangle, dashed, draw=black!45, fill=black!3, text width=15.8cm, minimum height=0.8cm, align=center, font=\scriptsize\bfseries\rmfamily] at (0.25, -3.7)
+    {END-TO-END FLOW: \ User Interaction \ $\rightarrow$ \ Express Processing \ $\rightarrow$ \ MongoDB Storage \ $\rightarrow$ \ EVM Anchoring \ $\rightarrow$ \ Public QR Verification};
+\end{tikzpicture}%
+}
+\caption{RedFlow System Block Diagram}
+\label{fig:block_diag}
+\end{figure}
+
+\subsection{Operational Workflow}
+Figure~\ref{fig:op_flow} captures the chronological end-to-end operational flow from donor onboarding, clinical eligibility validation, and Ethereum digest anchoring to hospital emergency allocation and public certificate verification.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.84\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  stepbox/.style={rectangle, rounded corners=6pt, draw=black, line width=0.9pt, fill=#1!9, text=black, text width=9.8cm, align=left, font=\footnotesize\rmfamily, inner sep=6pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=black}
+]
+  \node[stepbox=rfBlue] (s1) {\textbf{1. DONOR REGISTRATION \& SCREENING}\\Donor creates account (\texttt{donor}), logs pincode coordinates, and completes 9-question MoHFW pre-screener.};
+  \node[stepbox=rfGreen,  below=0.35cm of s1] (s2) {\textbf{2. DONOR KYC \& 90-DAY VERIFICATION}\\SMPS Admin verifies eligibility on-chain (\texttt{verifyDonor}) or permanently flags risk; 90-day guard blocks early re-donation.};
+  \node[stepbox=rfOrange, below=0.35cm of s2] (s3) {\textbf{3. BLOOD UNIT INTAKE \& BLOCKCHAIN ANCHORING}\\Admin collects whole-blood pouch (\texttt{BUxxx}, +35d CPDA-1 expiry) and commits Zero-PII Keccak-256 hash on \texttt{RedFlow.sol}.};
+  \node[stepbox=rfPurple, below=0.35cm of s3] (s4) {\textbf{4. 5-PANEL SEROLOGY \& VAULT INVENTORY UPDATE}\\Lab records HIV/HBsAg/HCV/VDRL/Malaria clearance (\texttt{safe} $\rightarrow$ \texttt{available}; reactive $\rightarrow$ terminal \texttt{rejected} lock).};
+  \node[stepbox=rfRed,    below=0.35cm of s4] (s5) {\textbf{5. QR CODE \& DYNAMIC CERTIFICATE GENERATION}\\Backend mints pouch QR Data URI; Frontend rasterizes 1024 × 681 Canvas PNG donor certificate with embedded verification QR.};
+  \node[stepbox=rfBlue,   below=0.35cm of s5] (s6) {\textbf{6. ZERO-AUTH QR VERIFICATION \& PARITY AUDIT}\\Public verifiers scan \texttt{/verify/:unitId} comparing recomputed off-chain hashes against immutable smart contract getters.};
+
+  \node[stepbox=rfBlue,  text width=4.55cm, below=0.55cm of s6.south west, anchor=north west] (s7a) {\textbf{7A. EMERGENCY FIFO \& GIS}\\Allocates earliest-expiry units; Haversine pincode triage ranks nearby donors.};
+  \node[stepbox=rfGreen, text width=4.55cm, below=0.55cm of s6.south east, anchor=north east] (s7b) {\textbf{7B. DASHBOARD \& AUDIT}\\Monitors live inventory, Youth Camp tokens, and Tamper Watchdog scans.};
+
+  \node[stepbox=rfOrange, text width=9.8cm, below=0.55cm of $(s7a.south)!0.5!(s7b.south)$] (s8) {\textbf{8. VERIFIED CLINICAL \& CRYPTOGRAPHIC OUTCOMES}\\Guarantees safe transfusions, 35-day spoilage reduction, Zero-PII privacy, and rapid emergency response.};
+
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (s5);
+  \draw[arr] (s5) -- (s6);
+  \draw[arr] (s6.south) -- ++(0,-0.25) -| (s7a.north);
+  \draw[arr] (s6.south) -- ++(0,-0.25) -| (s7b.north);
+  \draw[arr] (s7a.south) -- ++(0,-0.25) -| (s8.north);
+  \draw[arr] (s7b.south) -- ++(0,-0.25) -| (s8.north);
+\end{tikzpicture}%
+}
+\caption{RedFlow Operational Flow Diagram}
+\label{fig:op_flow}
+\end{figure}
+
+\section{Sequence and Interaction Modeling}
+Figure~\ref{fig:seq_diag} depicts the chronological message sequence across the Voluntary Donor, React Web Frontend, Express Backend \& SMPS Admin, Accredited Hospital, MongoDB database collections, and Ethereum smart contract ledger (\texttt{RedFlow.sol}) during donor verification, blood unit collection, emergency requisition fulfillment, and public QR verification.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  lhead/.style={rectangle, rounded corners=4pt, draw=black, thick, fill=#1!12, minimum width=2.4cm, minimum height=0.85cm, align=center, font=\scriptsize\bfseries\rmfamily, text=black},
+  arr/.style={-{Stealth[length=2mm]}, semithick, color=black},
+  ret/.style={-{Stealth[length=2mm]}, semithick, dashed, color=black}
+]
+  % Lifelines
+  \node[lhead=rfGreen]  (L1) at (0, 0)    {Voluntary\\Donor};
+  \node[lhead=rfBlue]   (L2) at (3.2, 0)  {React Web\\Frontend};
+  \node[lhead=rfPurple] (L3) at (6.5, 0)  {Express API \&\\SMPS Admin};
+  \node[lhead=rfOrange] (L4) at (9.8, 0)  {Accredited\\Hospital};
+  \node[lhead=rfBlue]   (L5) at (13.0, 0) {MongoDB\\Collections};
+  \node[lhead=rfGreen]  (L6) at (16.2, 0) {\texttt{RedFlow.sol}\\(EVM Ledger)};
+
+  \foreach \x in {0, 3.2, 6.5, 9.8, 13.0, 16.2} {
+    \draw[dashed, color=black!65] (\x, -0.45) -- (\x, -11.3);
+  }
+
+  % Sequence Messages
+  \draw[arr] (0, -1.0)    -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {1. Register / Login + 9-Q Screen} (3.2, -1.0);
+  \draw[arr] (3.2, -1.6)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {2. Submit Profile (\texttt{DNRxxx}) \& Camp RSVP} (6.5, -1.6);
+  \draw[arr] (6.5, -2.2)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {3. Save Profile \& Token} (13.0, -2.2);
+  \draw[arr] (6.5, -2.8)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {4. \texttt{verifyDonor(id, H\_donor)}} (16.2, -2.8);
+  \draw[ret] (16.2, -3.3) -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {5. Mined Receipt (\texttt{txHash})} (6.5, -3.3);
+
+  \draw[arr] (0, -3.9)    -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {6. Whole Blood Donation} (6.5, -3.9);
+  \draw[arr] (6.5, -4.5)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {7. Check 90d Guard, Mint \texttt{BUxxx} (+35d) \& QR} (13.0, -4.5);
+  \draw[arr] (6.5, -5.1)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {8. \texttt{addBloodUnit} \& 5-Panel \texttt{safe} EVM Tx} (16.2, -5.1);
+
+  % alt fragment box
+  \draw[dashed, draw=black, fill=rfBlue!4] (-0.4, -5.65) rectangle (16.6, -9.25);
+  \node[anchor=north west, font=\tiny\bfseries\rmfamily, draw=black, fill=rfBlue!15, text=black, inner sep=2pt] at (-0.4, -5.65) {alt [Emergency Blood Requisition]};
+
+  \draw[arr] (9.8, -6.2)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {9. Submit Urgency Req \texttt{REQxxx}} (6.5, -6.2);
+  \draw[arr] (6.5, -6.8)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {10. FIFO Query (\texttt{expiry ASC}) / Haversine Geo} (13.0, -6.8);
+  \draw[ret] (13.0, -7.4) -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {11. Matched Units / Backup Donors} (6.5, -7.4);
+  \draw[arr] (6.5, -8.0)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {12. Dispatch Alert / Issue Blood (\texttt{issued})} (9.8, -8.0);
+  \draw[arr] (6.5, -8.65) -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {13. \texttt{updateBloodUnitStatus("issued", H')}} (16.2, -8.65);
+
+  \draw[arr] (9.8, -9.8)  -- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {14. Public Scan \texttt{GET /api/verify/RF-2026-BU001}} (6.5, -9.8);
+  \draw[arr] (6.5, -10.35)-- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {15. Compare Recomputed $H_{\mathrm{db}}$ vs \texttt{getBloodUnitHash}} (16.2, -10.35);
+  \draw[ret] (6.5, -10.95)-- node[above, fill=white, inner sep=1pt, font=\tiny, text=black] {16. Return Verification Proof \& 1024 × 681 Dynamic QR Certificate} (0, -10.95);
+\end{tikzpicture}%
+}
+\caption{RedFlow Sequence Diagram}
+\label{fig:seq_diag}
+\end{figure}
+
+\section{Activity Workflow Modeling}
+Figure~\ref{fig:act_diag} models multi-role swimlane orchestration across the Voluntary Donor, Automated Backend Engine, SMPS Administrator, Accredited Hospital, and Blockchain Audit Watchdog, explicitly capturing biological eligibility checks, five-panel biohazard locks, FIFO matching decisions, and tamper recovery paths.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  lane/.style={rectangle, draw=black!75, fill=#1!4, minimum width=3.15cm, minimum height=14.6cm},
+  lhead/.style={rectangle, draw=black, fill=#1!14, minimum width=3.15cm, minimum height=0.72cm, align=center, font=\scriptsize\bfseries\rmfamily, text=black},
+  act/.style={rectangle, rounded corners=4pt, draw=black, thick, fill=#1!10, minimum width=2.55cm, minimum height=0.78cm, align=center, font=\tiny\rmfamily, text=black},
+  dec/.style={diamond, aspect=1.7, draw=black, thick, fill=rfGreen!10, inner sep=1pt, align=center, font=\tiny\bfseries\rmfamily, text=black},
+  startpt/.style={circle, fill=black, minimum size=0.38cm},
+  endpt/.style={circle, draw=black, thick, fill=white, minimum size=0.44cm, path picture={\fill[black] (0,0) circle (0.14cm);}},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick, color=black}
+]
+  % 5 Swimlanes
+  \foreach \x/\name/\col in {0/DONOR/rfGreen,3.15/BACKEND SYSTEM/rfBlue,6.3/SMPS ADMIN/rfOrange,9.45/HOSPITAL/rfRed,12.6/AUDIT HUB/rfPurple} {
+    \node[lane=\col] at (\x, -7.0) {};
+    \node[lhead=\col] at (\x, 0) {\name};
+  }
+
+  % Lane 1: Donor
+  \node[startpt] (st) at (0, -0.9) {};
+  \node[act=rfGreen] (a1) at (0, -1.9) {Register / OAuth\\\& Update Profile};
+  \node[act=rfGreen] (a2) at (0, -3.1) {Complete 9-Q\\MoHFW Screener};
+  \node[act=rfGreen] (a3) at (0, -5.8) {Youth Camp RSVP\\\& Donate Blood};
+  \node[act=rfGreen] (a4) at (0, -9.8) {View History, Badges\\\& Dynamic QR Cert};
+  \node[endpt] (e1) at (0, -13.45) {};
+
+  % Lane 2: System
+  \node[act=rfBlue] (b1) at (3.15, -3.1) {Check KYC Status\\\& 90-Day Interval};
+  \node[dec]        (dec1) at (3.15, -4.5) {Eligible\\≥ 90d?};
+  \node[act=rfBlue] (b2) at (3.15, -5.9) {Compute Hashes,\\Mint \texttt{BUxxx} (+35d)};
+  \node[act=rfBlue] (b3) at (3.15, -7.3) {Generate Pouch QR\\\& Emit \texttt{TraceEvent}};
+  \node[act=rfBlue] (b4) at (3.15, -9.8) {Execute FIFO Sort\\or Haversine GIS};
+
+  % Lane 3: SMPS Admin
+  \node[act=rfOrange] (c1) at (6.3, -4.5) {Approve KYC or\\Permanent Flag};
+  \node[act=rfOrange] (c2) at (6.3, -5.9) {Perform Collection\\Intake};
+  \node[act=rfOrange] (c3) at (6.3, -7.3) {Conduct 5-Panel\\Serology Testing};
+  \node[dec]          (dec2) at (6.3, -8.7) {Tests\\Safe?};
+  \node[act=rfOrange] (c4) at (6.3, -10.0) {Release Unit to\\Available Vault};
+  \node[act=rfRed]    (c5) at (6.3, -12.35) {Terminal Reject Lock};
+
+  % Lane 4: Hospital
+  \node[act=rfRed] (h1) at (9.45, -7.3) {Search Nearby\\Donors (GIS Map)};
+  \node[act=rfRed] (h2) at (9.45, -9.7) {Submit Urgent\\Request (\texttt{REQ})};
+  \node[dec]       (dec3) at (9.45, -11.15) {Stock\\Ready?};
+  \node[act=rfRed] (h3) at (9.45, -12.45) {Receive Issued\\Blood \& Scan QR};
+  \node[endpt]     (e2) at (9.45, -13.45) {};
+
+  % Lane 5: Audit Hub
+  \node[act=rfPurple] (u1) at (12.6, -1.9) {Admin Auth \&\\Onboard Hospitals};
+  \node[act=rfPurple] (u2) at (12.6, -5.9) {Public Verify\\(\texttt{/verify/:unitId})};
+  \node[act=rfPurple] (u3) at (12.6, -8.8) {Fleet Hash Scan\\(\texttt{RF2026} Hub)};
+  \node[act=rfPurple] (u4) at (12.6, -10.5) {Simulate Tamper\\or Self-Heal Restore};
+  \node[endpt]        (e3) at (12.6, -13.45) {};
+
+  % Flow edges
+  \draw[arr] (st) -- (a1);
+  \draw[arr] (a1) -- (a2);
+  \draw[arr] (a2) -- (b1);
+  \draw[arr] (b1) -- (dec1);
+  \draw[arr] (dec1.west) -| node[above, pos=0.25, font=\tiny] {Yes} (a3.north);
+  \draw[arr] (dec1.east) -- node[above, font=\tiny] {No} (c1.west);
+  \draw[arr] (a3.east) -- (b2.west);
+  \draw[arr] (c1.south) -- (c2.north);
+  \draw[arr] (c2.west) -- (b2.east);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3.east) -- (c3.west);
+  \draw[arr] (c3) -- (dec2);
+  \draw[arr] (dec2.south) -- node[left, font=\tiny] {Yes} (c4.north);
+  \draw[arr] (dec2.east) -- ++(0.38,0) |- node[right, pos=0.25, font=\tiny] {No} (c5.east);
+  \draw[arr] (h1) -- (h2);
+  \draw[arr] (c4.east) -- (h2.west);
+  \draw[arr] (h2) -- (dec3);
+  \draw[arr] (dec3.south) -- node[left, font=\tiny] {Yes} (h3.north);
+  \draw[arr] (dec3.west) -| node[above, pos=0.2, font=\tiny] {No (Run GIS)} (b4.south);
+  \draw[arr] (b4.west) -- (a4.east);
+  \draw[arr] (a4) -- (e1);
+  \draw[arr] (h3) -- (e2);
+  \draw[arr] (u1) -- (u2);
+  \draw[arr] (u2) -- (u3);
+  \draw[arr] (u3) -- (u4);
+  \draw[arr] (u4) -- (e3);
+  \draw[arr] (h3.east) -- ++(0.32,0) |- (u2.west);
+\end{tikzpicture}%
+}
+\caption{RedFlow Activity Diagram}
+\label{fig:act_diag}
+\end{figure}
+
+\section{Blockchain Transaction Workflow}
+Figure~\ref{fig:bc_flow} details the decentralized transaction pipeline from clinical event capture to deterministic Keccak-256 serialization, smart contract storage in \texttt{RedFlow.sol}, hash-linked EVM ledger finality, and zero-PII public parity verification.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\rmfamily\color{black},
+  stage/.style={rectangle, rounded corners=5pt, draw=black, line width=0.9pt, fill=#1!9, minimum width=2.45cm, minimum height=2.15cm, align=center, font=\tiny\rmfamily, text=black, inner sep=4pt},
+  badge/.style={circle, draw=black, fill=#1!18, text=black, inner sep=1.5pt, font=\scriptsize\bfseries\rmfamily},
+  blk/.style={rectangle, rounded corners=4pt, draw=black, thick, fill=white, minimum width=2.75cm, minimum height=1.5cm, align=left, font=\tiny\rmfamily, text=black, inner sep=4pt},
+  ben/.style={rectangle, rounded corners=5pt, draw=black, fill=#1!9, minimum width=2.9cm, minimum height=1.25cm, align=center, font=\tiny\rmfamily, text=black, inner sep=3pt},
+  arr/.style={-{Stealth[length=1.8mm]}, thick, color=black}
+]
+  % Top Band Title
+  \node[font=\small\bfseries\rmfamily, color=black] at (0, 3.65) {DECENTRALIZED KECCAK-256 \& SMART CONTRACT PIPELINE};
+
+  % 6 Pipeline Boxes
+  \node[stage=rfGreen]  (st1) at (-6.75, 2.0) {\textbf{Event Trigger}\\[2pt]Donor KYC, Unit\\Intake, Lab Clear,\\or Transfusion};
+  \node[stage=rfBlue]   (st2) at (-4.05, 2.0) {\textbf{Keccak-256 Digest}\\[2pt]Canonical UTF-8\\pipe string hashed\\to 32-byte digest};
+  \node[stage=rfPurple] (st3) at (-1.35, 2.0) {\textbf{EVM Tx Build}\\[2pt]Ethers.js v6 signs\\relayer tx targeting\\Chain ID ledger};
+  \node[stage=rfOrange] (st4) at (1.35, 2.0)  {\textbf{Contract Guard}\\[2pt]\texttt{RedFlow.sol}\\checks \texttt{onlyAdmin}\\before write};
+  \node[stage=rfBlue]   (st5) at (4.05, 2.0)  {\textbf{State \& Event}\\[2pt]Updates mapping\\digest \& emits\\immutable log};
+  \node[stage=rfNavy]   (st6) at (6.75, 2.0)  {\textbf{Parity Verify}\\[2pt]Zero-gas \texttt{eth\_call}\\proves $H_{\mathrm{db}} = H_{\mathrm{chain}}$\\on QR scan};
+
+  \foreach \x/\n/\col in {-6.75/1/rfGreen, -4.05/2/rfBlue, -1.35/3/rfPurple, 1.35/4/rfOrange, 4.05/5/rfBlue, 6.75/6/rfNavy} {
+    \node[badge=\col] at (\x-0.95, 3.05) {\n};
+  }
+  \draw[arr] (st1) -- (st2);
+  \draw[arr] (st2) -- (st3);
+  \draw[arr] (st3) -- (st4);
+  \draw[arr] (st4) -- (st5);
+  \draw[arr] (st5) -- (st6);
+
+  % Middle Band: Linked EVM Ledger Blocks
+  \node[rectangle, rounded corners=6pt, draw=black, fill=rfBlue!5, minimum width=16.0cm, minimum height=2.5cm] (ledbg) at (0, -0.6) {};
+  \node[rectangle, rounded corners=3pt, draw=black, fill=rfBlue!15, text=black, font=\scriptsize\bfseries\rmfamily, inner sep=3pt] at (0, 0.55) {IMMUTABLE ZERO-PII EVM BLOCKCHAIN LEDGER};
+
+  \node[blk=rfGreen]  (bk1) at (-6.0, -0.7) {\textbf{Block N-2 (KYC)}\\Hash: \texttt{0x2a6f..8b7c}\\Tx: \texttt{verifyDonor}\\Zero PII Written};
+  \node[blk=rfBlue]   (bk2) at (-3.0, -0.7) {\textbf{Block N-1 (Intake)}\\Hash: \texttt{0x7b4e..9c1d}\\Tx: \texttt{addBloodUnit}\\Unit: \texttt{BU001 (+35d)}};
+  \node[blk=rfPurple] (bk3) at (0.0, -0.7)  {\textbf{Block N (Safe)}\\Hash: \texttt{0x9f7d..3e2a}\\Tx: \texttt{updateStatus}\\State: \texttt{available}};
+  \node[blk=rfOrange] (bk4) at (3.0, -0.7)  {\textbf{Block N+1 (Req)}\\Hash: \texttt{0x4c1a..7d6e}\\Tx: \texttt{updateStatus}\\State: \texttt{requested}};
+  \node[blk=rfBlue]   (bk5) at (6.0, -0.7)  {\textbf{Block N+2 (Issue)}\\Hash: \texttt{0x6d3b..8f1a}\\Tx: \texttt{updateStatus}\\State: \texttt{issued}};
+
+  \draw[arr] (bk1) -- (bk2);
+  \draw[arr] (bk2) -- (bk3);
+  \draw[arr] (bk3) -- (bk4);
+  \draw[arr] (bk4) -- (bk5);
+
+  % Bottom Band: 5 Security Benefits
+  \node[font=\footnotesize\bfseries\rmfamily, color=black] at (0, -2.25) {CRYPTOGRAPHIC GUARANTEES};
+  \node[ben=rfGreen]  at (-6.4, -3.15) {\textbf{Zero-PII Privacy}\\No names/phones\\or coords on-chain};
+  \node[ben=rfBlue]   at (-3.2, -3.15) {\textbf{Transparency}\\Authorized roles \&\\public QR proofs};
+  \node[ben=rfPurple] at (0.0, -3.15)  {\textbf{Traceability}\\Full 4-stage blood\\bag provenance};
+  \node[ben=rfOrange] at (3.2, -3.15)  {\textbf{Immutability}\\Digests cannot be\\silently altered};
+  \node[ben=rfBlue]   at (6.4, -3.15)  {\textbf{Tamper Watchdog}\\Detects drift \&\\self-heals state};
+\end{tikzpicture}%
+}
+\caption{RedFlow Blockchain Workflow Diagram}
+\label{fig:bc_flow}
+\end{figure}
+
+\section{Database Schema and Privacy Architecture}
+RedFlow utilizes MongoDB via Mongoose ODM across nine strictly typed schemas verified from \texttt{backend/src/models/*.js}. Each collection structure is formalized below alongside the Zero-PII privacy boundary summarized in Table~\ref{tab:zero_pii}.
+
+\subsection{User Collection (User)}
+Stores authentication accounts, OAuth tokens, roles, and regional address metadata:
+\begin{itemize}
+  \item \texttt{\_id}: ObjectId -- Primary key.
+  \item \texttt{name}: String -- User or hospital entity full name (Required).
+  \item \texttt{email}: String -- Unique lowercase login identifier (Required, Unique).
+  \item \texttt{passwordHash}: String -- Cost-10 Bcrypt hash (Stripped by \texttt{toJSON} transform).
+  \item \texttt{googleId, picture}: String -- Optional sparse Google OAuth ID and avatar URL.
+  \item \texttt{role}: String -- RBAC enum (\texttt{'donor'}, \texttt{'admin'}, \texttt{'hospital'}, default \texttt{'donor'}).
+  \item \texttt{phone, address, district, state, pincode}: String -- Regional profile location fields.
+\end{itemize}
+
+\subsection{Donor Collection (Donor)}
+Stores verified voluntary donor clinical metadata, geolocation, cooldown date, and KYC state:
+\begin{itemize}
+  \item \texttt{userId}: ObjectId -- Foreign reference to \texttt{User.\_id} (Unique, Required).
+  \item \texttt{donorId}: String -- Sequential clinical token (\texttt{DNR001…}, Unique).
+  \item \texttt{age, gender, bloodGroup}: Number/String -- NBTC bounds (\texttt{age} 18--65; 8 ABO/Rh groups).
+  \item \texttt{lat, lng, pincode, city, district}: Number/String -- Pincode and coordinates for Haversine queries.
+  \item \texttt{lastDonationDate}: Date -- Reference timestamp governing the 90-day recovery guard.
+  \item \texttt{eligibilityStatus, isVerified, isFlagged, flagReason}: KYC workflow states (\texttt{pending}, \texttt{verified}, \texttt{flagged}; confidential deferral reason strictly off-chain).
+  \item \texttt{donationCount, blockchainTxHash}: Counters and latest on-chain KYC proof hash.
+\end{itemize}
+
+\subsection{BloodUnit Collection (BloodUnit)}
+Tracks whole-blood CPDA-1 collection bags, serology clearance, QR codes, and cold storage states:
+\begin{itemize}
+  \item \texttt{unitId, donorId, bloodGroup}: String -- Unique pouch ID (\texttt{BU001…}), donor link, and ABO/Rh type.
+  \item \texttt{collectionDate, expiryDate}: Date -- Intake timestamp and enforced +35-day viability deadline.
+  \item \texttt{testStatus}: String -- Screening enum (\texttt{'pending'}, \texttt{'safe'}, \texttt{'rejected'}).
+  \item \texttt{availabilityStatus}: String -- Custody enum (\texttt{collected}, \texttt{testing}, \texttt{available}, \texttt{requested}, \texttt{issued}, \texttt{expired}, \texttt{rejected}).
+  \item \texttt{storageLocation, qrUrl, blockchainTxHash}: Cold vault label, Base64 PNG QR, and latest EVM tx.
+\end{itemize}
+
+\subsection{EmergencyRequest Collection (EmergencyRequest)}
+Manages hospital trauma demands (\texttt{REQ001…}), priority urgency weights (\texttt{normal}, \texttt{urgent}, \texttt{critical}), FIFO \texttt{allocatedUnits} IDs, and fallback \texttt{matchedDonors} arrays.
+
+\subsection{TraceEvent Collection (TraceEvent)}
+Maintains append-only chronological cold-chain custody logs (\texttt{TRC0001…}) with \texttt{eventType} (\texttt{created}, \texttt{testing}, \texttt{tested}, \texttt{available}, \texttt{requested}, \texttt{issued}, \texttt{expired}, \texttt{rejected}, \texttt{returned}) and linked \texttt{blockchainTxHash}.
+
+\subsection{BlockchainTransaction Collection (BlockchainTransaction)}
+Persists mirrored EVM receipt telemetry (\texttt{txNumber}, \texttt{entityType} enum \texttt{donor|\allowbreak bloodUnit}, \texttt{entityId}, \texttt{action}, \texttt{txHash}, \texttt{blockNumber}, \texttt{gasUsed}, \texttt{contractAddress}, \texttt{status}, and \texttt{dataHash}).
+
+\subsection{Camp Collection (Camp)}
+Publishes community/campus drives (\texttt{campId}, \texttt{title}, \texttt{organizer}, \texttt{venue}, \texttt{date}, \texttt{time}, \texttt{clinicalPartner}, \texttt{targetUnits}, \texttt{status} enum \texttt{upcoming|\allowbreak active|\allowbreak completed|\allowbreak cancelled}).
+
+\subsection{CampRegistration Collection (CampRegistration)}
+Tracks participant passes (\texttt{registrationToken}, \texttt{campId}, \texttt{name}, \texttt{phone}, \texttt{bloodGroup}, \texttt{affiliation}, \texttt{donorId}, and roster \texttt{status} enum \texttt{registered|\allowbreak attended|\allowbreak donated|\allowbreak deferred}).
+
+\subsection{Notification Collection (Notification)}
+Routes urgent hospital outreach (\texttt{recipientDonorId}, \texttt{recipientUserId}, \texttt{senderName}, \texttt{senderRole}, \texttt{bloodGroup}, \texttt{urgency}, \texttt{title}, \texttt{message}, \texttt{isRead}).
+
+\begin{table}[H]
+\centering
+\caption{Zero-PII Off-Chain versus On-Chain Data Privacy Boundary}
+\label{tab:zero_pii}
+\small
+\begin{tabular}{|L{4.2cm}|L{4.4cm}|L{5.0cm}|}
+\hline
+\textbf{Data Attribute Category} & \textbf{Off-Chain MongoDB} & \textbf{On-Chain RedFlow.sol State} \\
+\hline
+Name, Email, Phone, Address & Stored (RBAC Protected) & \textbf{Never written on-chain} \\
+\hline
+Flag Deferral Reason (\texttt{flagReason}) & Plaintext medical note & Only \texttt{keccak256(reason)} emitted in log \\
+\hline
+Coordinates (\texttt{lat}, \texttt{lng}, \texttt{pincode}) & Stored for Haversine matching & \textbf{Never written on-chain} \\
+\hline
+Verification Digest & \texttt{txHash} reference & 32-byte \texttt{bytes32 dataHash} + booleans \\
+\hline
+Pouch Serial \& Status Tag & Full record + \texttt{TraceEvent}s & \texttt{unitId}, \texttt{dataHash}, \texttt{status}, \texttt{msg.sender} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Mathematical Evaluation and Clinical Formulations}
+
+\subsection{Deterministic Keccak-256 Digest and Integrity Parity}
+Both server (\texttt{hashService.js}) and client (\texttt{lib/hash.js}) serialize records via canonical UTF-8 pipe concatenation before invoking 256-bit Keccak:
+\begin{equation}
+  H_{\mathrm{donor}} = \mathrm{Keccak256}\!\left(\mathrm{utf8}\!\left(c_{\mathrm{id}} \parallel \text{``|''} \parallel d_{\mathrm{id}} \parallel \text{``|''} \parallel g \parallel \text{``|''} \parallel t_{\mathrm{last}}\right)\right)
+\end{equation}
+\begin{equation}
+\begin{split}
+  H_{\mathrm{unit}} = \mathrm{Keccak256}\!\Big(\mathrm{utf8}\!\Big(& c_{\mathrm{id}} \parallel \text{``|''} \parallel u_{\mathrm{id}} \parallel \text{``|''} \parallel d_{\mathrm{id}} \parallel \text{``|''} \parallel g \parallel \text{``|''} \parallel t_{\mathrm{col}} \\
+  & \parallel \text{``|''} \parallel t_{\mathrm{exp}} \parallel \text{``|''} \parallel \sigma_{\mathrm{test}} \parallel \text{``|''} \parallel \sigma_{\mathrm{avail}}\Big)\Big)
+\end{split}
+\end{equation}
+Verification routes confirm integrity parity using indicator $M = \mathbb{I}[\mathrm{lower}(H_{\mathrm{db}}) = \mathrm{lower}(H_{\mathrm{chain}})] \in \{0,1\}$.
+
+\subsection{WHO/NBTC 90-Day Recovery and 9-Question Screening Score}
+Let $t_{\mathrm{now}}$ and $t_{\mathrm{last}}$ denote Unix timestamps in milliseconds ($86{,}400{,}000\text{ ms/day}$):
+\begin{equation}
+  \Delta t_{\mathrm{days}} = \left\lfloor \frac{t_{\mathrm{now}} - t_{\mathrm{last}}}{86{,}400{,}000} \right\rfloor,\;\; \mathrm{Eligible} \iff (\neg \text{isFlagged}) \land \left(t_{\mathrm{last}} = \emptyset \lor \Delta t_{\mathrm{days}} \ge 90\right)
+\end{equation}
+In \texttt{EligibilityChecker.jsx}, interactive health readiness percentage across the nine questions evaluates to:
+\begin{equation}
+  P_{\mathrm{health}} = \mathrm{round}\!\left(\frac{1}{9}\sum_{k=1}^{9} \mathbb{I}[a_k = e_k] \times 100\right)\%
+\end{equation}
+
+\subsection{Haversine Geodesic Distance and Golden-Angle Dispersion}
+With Earth mean radius $R = 6{,}371\text{ km}$ and coordinate deltas in radians (\texttt{pincodeService.\allowbreak js}):
+\begin{align}
+  a &= \sin^2\!\left(\frac{\Delta\phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\!\left(\frac{\Delta\lambda}{2}\right) \\
+  d &= \frac{\mathrm{round}\!\left(10 \cdot 2R \cdot \mathrm{atan2}(\sqrt{a}, \sqrt{1-a})\right)}{10}\text{ km}
+\end{align}
+To prevent pin stacking on identical urban pincodes, \texttt{applyOffset} disperses index $i \ge 1$ along the Golden Angle (137.5°):
+\begin{equation}
+  \theta_i = i \cdot 137.5^\circ \cdot \frac{\pi}{180},\;\; \mathrm{lat}_i = \mathrm{round}_5(\mathrm{lat}_0 + r_i\cos\theta_i),\;\; \mathrm{lng}_i = \mathrm{round}_5(\mathrm{lng}_0 + r_i\sin\theta_i)
+\end{equation}
+where $r_i = 0.0018 + (i \bmod 4)\cdot 0.0012$ for verified lookup table entries and $0.003 + (i \bmod 4)\cdot 0.002$ for 3-digit prefix centroids.
+
+\subsection{CPDA-1 Shelf-Life FIFO Selection and State Machine}
+With CPDA-1 expiry $t_{\mathrm{exp}} = t_{\mathrm{col}} + 35 \times 86{,}400{,}000\text{ ms}$, \texttt{requests.js} allocates compatible safe bags via earliest-expiry minimization:
+\begin{align}
+  u^* &= \arg\min_{u \in \mathcal{U}(g)} u.\mathrm{expiryDate} \\
+  \mathcal{U}(g) &= \left\{ u \;\middle|\; u.\mathrm{group}=g \land u.\mathrm{test}=\mathrm{safe} \land u.\mathrm{avail}=\mathrm{available} \land u.\mathrm{exp} > t_{\mathrm{now}} \right\}
+\end{align}
+Cold-chain transitions obey finite state machine $M = (Q, \Sigma, \delta, \mathrm{collected}, F)$ governed by \texttt{VALID\_TRANSITIONS} in \texttt{bloodUnits.js}, restricting terminal exit states to $F = \{\mathrm{expired}, \mathrm{rejected}, \mathrm{returned}\}$.

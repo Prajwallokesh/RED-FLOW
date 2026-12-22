@@ -1,0 +1,266 @@
+\chapter{RESULTS, PERFORMANCE ANALYSIS, AND DISCUSSION}
+
+\section{Experimental Setup and Testing Methodology}
+All functional verification checks, EVM gas measurements, response latency timings, and user interface captures presented in this chapter were measured directly on the project evaluation workstation under reproducible local execution:
+\begin{itemize}
+  \item \textbf{Compute Environment:} AMD Ryzen 3 7320U with Radeon Graphics, 7.28~GB usable RAM, Microsoft Windows 11 Home 64-bit (Build 26300), Node.js v24.18.0, npm v11.16.0.
+  \item \textbf{Ethereum Ledger Execution:} Hardhat EVM (Solidity 0.8.20, optimizer 200 runs, Chain ID 31337) benchmarked both via in-memory Hardhat Runner and standalone JSON-RPC node.
+  \item \textbf{Application \& Persistence Harness:} Ephemeral local MongoDB instance (\texttt{127.0.0.1:27017}) exercised through \texttt{supertest} 7.0.0 HTTP suites and Vite/React SPA screens captured at 1440 × 900 resolution in headless Microsoft Edge.
+\end{itemize}
+
+\section{Platform Implementation and Visual Interface Demonstrations}
+
+\subsection{Public Portal and Clinical MoHFW Pre-Screener}
+Figures~\ref{fig:ui_home} and~\ref{fig:ui_elig} demonstrate the guest landing portal and the interactive nine-question MoHFW donor readiness screener. These views confirm that prospective donors receive immediate anatomical feedback and eligibility guidance prior to account registration.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_01_home.png}}
+\caption{RedFlow Landing Portal Hero Banner and Primary Clinical Workflows}
+\label{fig:ui_home}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_02_eligibility.png}}
+\caption{Interactive MoHFW Nine-Question Donor Pre-Screener with SVG Anatomical Silhouette}
+\label{fig:ui_elig}
+\end{figure}
+
+\subsection{Donor Dashboard and Dynamic Canvas QR Certificate}
+Figures~\ref{fig:ui_donor} and~\ref{fig:ui_cert} depict the Donor Dashboard verifying enforcement of the mandatory 90-day physiological recovery rule (95~days elapsed for donor \textit{Priya Sharma}, O+) alongside the dynamic 1024 × 681 Canvas appreciation certificate stamped with \texttt{RF-2026-BU006} and a scannable live verification QR code. This confirms real-time donor eligibility visibility and automated certificate generation.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_03_donor_dashboard.png}}
+\caption{Donor Dashboard Displaying 90-Day Eligibility Status and Dynamic Certificate Row}
+\label{fig:ui_donor}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_04_certificate_modal.png}}
+\caption{Dynamic 1024 × 681 HTML5 Canvas Voluntary Blood Donor Certificate with Live QR}
+\label{fig:ui_cert}
+\end{figure}
+
+\subsection{Youth Camp Portal, SMPS Admin Console, and Hospital GIS Map}
+Figures~\ref{fig:ui_camp},~\ref{fig:ui_admin}, and~\ref{fig:ui_hosp} illustrate the Youth Camp drive interface (\texttt{gech-hassan-2026}), the SMPS Admin Console monitoring live EVM blocks and inventory counts, and the Hospital Emergency Portal plotting compatible donor markers dispersed around Hassan pincode 573201. These screens validate campus event tokenization, administrative oversight, and spatial donor ranking without marker stacking.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_05_youth_camp.png}}
+\caption{Youth Blood Donation Camp Portal (/youth-camp) for GEC Hassan Drive}
+\label{fig:ui_camp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_06_admin_console.png}}
+\caption{SMPS Admin Console Displaying Active EVM Node Telemetry, Inventory, and KPIs}
+\label{fig:ui_admin}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_07_hospital_map.png}}
+\caption{Hospital Emergency Requisition Panel and Dispersed Geospatial Donor Map (Hassan 573201)}
+\label{fig:ui_hosp}
+\end{figure}
+
+\subsection{Zero-Auth QR Unit Verification and Cryptographic Audit Hub}
+Figures~\ref{fig:ui_verify} and~\ref{fig:ui_hub} verify unauthenticated QR authenticity inspection (\texttt{/verify/BU001}) and the access-key-protected (\texttt{RF2026}) Audit Hub comparing off-chain MongoDB digests against smart contract commitments, proving end-to-end tamper detectability and single-click database restoration.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_08_verify_unit.png}}
+\caption{Unauthenticated Public QR Verification Portal (/verify/BU001) Proving Custody Integrity}
+\label{fig:ui_verify}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth]{ui_09_blockchain_hub.png}}
+\caption{Cryptographic Audit Hub Showing Fleet Integrity Alarms and Matched Keccak-256 Hashes}
+\label{fig:ui_hub}
+\end{figure}
+
+\section{Verification of Functional Test Cases}
+All 14 end-to-end integration test cases (\texttt{TC-01} to \texttt{TC-14}) were executed directly via \texttt{supertest} against live Express routes, MongoDB collections, and a local Hardhat EVM node without mocked security checks or skipped tests. Every test case passed (14/14, 100\%), proving that clinical invariants (90-day lockout, permanent flag enforcement, FSM terminal locks, FIFO selection), Youth Camp ticketing, prefix-tolerant QR lookup, and tamper restoration behave reliably under live HTTP requests (Table~\ref{tab:tc_matrix}).
+
+\begin{table}[H]
+\centering
+\caption{System Functional Verification Test Matrix (TC-01 to TC-14)}
+\label{tab:tc_matrix}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|C{1.0cm}|L{3.1cm}|L{5.5cm}|R{1.5cm}|C{1.1cm}|}
+\hline
+\textbf{Test ID} & \textbf{Module} & \textbf{Input Condition \& Measured Observation} & \textbf{Time (ms)} & \textbf{Status} \\
+\hline
+TC-01 & Auth Register & Weak password rejected (HTTP 400); valid user assigned \texttt{donor} (201) & 133.23 & Pass \\
+\hline
+TC-02 & Login \& RBAC & Donor denied \texttt{/donors/pending} (403); admin authorized (200) & 18.65 & Pass \\
+\hline
+TC-03 & Donor KYC & Profile \texttt{DNR003} registered (lat 13.01039); \texttt{verifyDonor} tx minted & 174.69 & Pass \\
+\hline
+TC-04 & Flag Enforcement & Flagged donor confirmed (200); unflagging blocked (403 \texttt{PERMANENTLY\_FLAGGED}) & 96.09 & Pass \\
+\hline
+TC-05 & 90-Day Interval & Repeat intake for \texttt{DNR002} at 30 days rejected (409 \texttt{DONOR\_INELIGIBLE}) & 17.82 & Pass \\
+\hline
+TC-06 & Unit Intake & Minted \texttt{BU003} with 35-day expiry, PNG QR code, and EVM tx & 232.51 & Pass \\
+\hline
+TC-07 & FSM \& Screening & Direct \texttt{collected} → \texttt{issued} blocked (409); \texttt{safe} shifted \texttt{available} & 88.99 & Pass \\
+\hline
+TC-08 & Biohazard Lock & Rejected \texttt{BU002} blocks status reversal (409 \texttt{TERMINAL\_STATE}) & 137.78 & Pass \\
+\hline
+TC-09 & FIFO \& Geo & Allocated earliest expiry (\texttt{BU001}); geospatial query matched Hassan & 120.83 & Pass \\
+\hline
+TC-10 & Hospital Alerts & Alert stored (201); unread counter decremented after donor acknowledgement & 37.10 & Pass \\
+\hline
+TC-11 & Youth Camp & RSVPs minted sequential token \texttt{CAMP-101}; admin updated \texttt{attended} & 41.90 & Pass \\
+\hline
+TC-12 & Custody Dispatch & Dispatched unit (200); \texttt{/donors/me/history} advanced to stage 4 & 156.64 & Pass \\
+\hline
+TC-13 & Public QR Verify & \texttt{BU001} and \texttt{RF-2026-BU001} both returned \texttt{match=true} (4 stages) & 99.58 & Pass \\
+\hline
+TC-14 & Tamper Watchdog & Simulated mutation flagged \texttt{TAMPERING\_DETECTED}; \texttt{restore} regained parity & 286.65 & Pass \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Quantitative Smart Contract Gas Evaluation}
+To quantify on-chain execution cost and access-control safety, \texttt{RedFlow.sol} (Solidity 0.8.20, optimizer enabled with 200 runs) was deployed and benchmarked across every mutating and read routine on Hardhat EVM. Deployed contract bytecode measures \textbf{5,152~bytes} (20.96\% of the 24,576-byte EIP-170 size limit). As reported in Table~\ref{tab:gas_bench} and Figure~\ref{fig:gas_chart}, state-mutating operations consume bounded gas (46,171 to 140,478 gas units) under 23~ms locally, while public verification readers (\texttt{getDonorHash}, \texttt{getBloodUnitHash}) execute with \textbf{zero gas fee} overhead, confirming affordable decentralized scalability for public QR verification.
+
+\begin{table}[H]
+\centering
+\caption{Measured RedFlow.sol Deployment and Transaction Gas Benchmark}
+\label{tab:gas_bench}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{5.9cm}|R{2.1cm}|R{1.8cm}|L{3.5cm}|}
+\hline
+\textbf{Smart Contract Operation} & \textbf{Gas Used} & \textbf{Latency (ms)} & \textbf{Security / Guard Outcome} \\
+\hline
+Deploy \texttt{RedFlow.sol} (5,152 bytes) & 1,210,912 & 22.12 & Initialized deployer admin \\
+\hline
+\texttt{addAdmin(address)} & 46,171 & 5.04 & Non-deployer call reverted \\
+\hline
+\texttt{verifyDonor(donorId, donorHash)} & 96,111 & 22.54 & Stored KYC digest \& verified flag \\
+\hline
+\texttt{flagDonor(donorId, true, reasonHash)} & 59,855 & 3.27 & Non-admin call reverted \\
+\hline
+\texttt{addBloodUnit(unitId, hash, "collected")} & 140,478 & 3.72 & Duplicate \texttt{unitId} reverted \\
+\hline
+\texttt{updateBloodUnitStatus("testing")} & 49,554 & 2.98 & Non-existent \texttt{unitId} reverted \\
+\hline
+\texttt{updateBloodUnitStatus("available")} & 46,790 & 2.82 & Vault storage state updated \\
+\hline
+\texttt{updateBloodUnitStatus("requested")} & 46,790 & 3.26 & Emergency reservation updated \\
+\hline
+\texttt{updateBloodUnitStatus("issued")} & 46,754 & 2.96 & Final transfusion hash recorded \\
+\hline
+\texttt{getDonorHash} + \texttt{getBloodUnitHash} & 0 (View Read) & 13.76 & Combined RPC check (\texttt{match=true}) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=12.8cm,
+  height=6.2cm,
+  bar width=18pt,
+  enlarge x limits=0.12,
+  ylabel={Execution Cost (Gas Units)},
+  symbolic x coords={addAdmin, verifyDonor, flagDonor, addUnit, updTest, updAvail, updIssue},
+  xtick=data,
+  xticklabels={\texttt{addAdmin}, \texttt{verifyDonor}, \texttt{flagDonor}, \texttt{addUnit}, \texttt{upd("test")}, \texttt{upd("avail")}, \texttt{upd("issue")}},
+  x tick label style={rotate=28, anchor=east, font=\scriptsize\rmfamily, color=black},
+  ymin=0, ymax=182000,
+  scaled y ticks=base 10:-3,
+  ytick scale label code/.code={Gas ($× 10^3$)},
+  nodes near coords,
+  nodes near coords style={font=\scriptsize\rmfamily, color=black},
+  ymajorgrids=true,
+  grid style={draw=gray!35}
+]
+\addplot[fill=prepaiBlue!20, draw=black] coordinates {(addAdmin,46171) (verifyDonor,96111) (flagDonor,59855) (addUnit,140478) (updTest,49554) (updAvail,46790) (updIssue,46754)};
+\end{axis}
+\end{tikzpicture}
+\caption{Measured Hardhat EVM Transaction Gas Consumption Across Contract Routines}
+\label{fig:gas_chart}
+\end{figure}
+
+\section{Engine Throughput and API Latency Benchmarks}
+Core computational engines (10,000-iteration Node.js micro-benchmarks) and live Express HTTP endpoints backed by MongoDB and Hardhat RPC were timed to evaluate emergency response readiness. As detailed in Table~\ref{tab:api_bench}, pincode lookup ($\approx 1.13\,\mu\text{s}$), Haversine geodesic distance ($\approx 0.47\,\mu\text{s}$), and Keccak-256 serialization ($\approx 18.15\,\mu\text{s}$) execute in microseconds, allowing live hospital donor searches (15.12~ms) and public QR authenticity checks (43.83~ms) to complete in sub-second wall-clock time without clinical workflow lag.
+
+\begin{table}[H]
+\centering
+\caption{Core Engine Throughput and Live HTTP Endpoint Latency Benchmarks}
+\label{tab:api_bench}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{5.6cm}|R{2.8cm}|L{5.0cm}|}
+\hline
+\textbf{Evaluated Subsystem / Endpoint} & \textbf{Measured Timing} & \textbf{Observed Scope \& Outcome} \\
+\hline
+Static Pincode Lookup (85-Entry Table) & 11.338~ms / 10k ops & ≈ 1.13~μs per coordinate resolution \\
+\hline
+Haversine Great-Circle Calculation & 4.683~ms / 10k ops & ≈ 0.47~μs per pair distance evaluation \\
+\hline
+Deterministic Unit Keccak-256 Digest & 181.546~ms / 10k ops & ≈ 18.15~μs per blood bag serialization \\
+\hline
+\texttt{POST /api/donor-search/nearby} & 15.12~ms (HTTP 200) & Returned compatible Hassan pincode donors \\
+\hline
+\texttt{GET /api/dashboard/admin} & 40.72~ms (HTTP 200) & Aggregated donors, stock breakdown \& traces \\
+\hline
+\texttt{GET /api/verify/BU001} (Zero-Auth) & 43.83~ms (HTTP 200) & Off-chain compute + live EVM \texttt{eth\_call} parity \\
+\hline
+\texttt{POST /api/blockchain/scan-all} & 458.32~ms (HTTP 200) & Fleet integrity sweep across all 14 records \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Comparative Capability Analysis}
+Table~\ref{tab:cap_matrix} compares verified functional capabilities across paper registers, centralized blood portals, surveyed blockchain proposals, and RedFlow without introducing speculative percentage metrics. Unlike prior works focused purely on supply logging or optimization, RedFlow unifies Zero-PII EVM hashing with automated clinical guards, pincode geospatial triage, Youth Camp certificates, and interactive tamper restoration.
+
+\begin{table}[H]
+\centering
+\caption{Architectural Capability Comparison: Legacy Systems vs. RedFlow}
+\label{tab:cap_matrix}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{4.0cm}|C{2.0cm}|C{2.2cm}|C{2.4cm}|C{2.2cm}|}
+\hline
+\textbf{Evaluation Dimension} & \textbf{Legacy Paper / DB} & \textbf{Centralized Portal (e-RaktKosh)} & \textbf{Prior Works [1]--[5]} & \textbf{RedFlow (Proposed)} \\
+\hline
+Immutable Custody Proofs & Not Supported & Not Supported & Supported & \textbf{Supported} \\
+\hline
+Strict Zero-PII Ledger Boundary & Partial & N/A (Centralized) & Partial (AES / Off-Chain) & \textbf{Supported} \\
+\hline
+90-Day + 9-Q Eligibility Guard & Manual Only & Partial & Not Supported & \textbf{Supported} \\
+\hline
+CPDA-1 35-Day FIFO Dispatch & Manual Only & Partial & Not Supported & \textbf{Supported} \\
+\hline
+Pincode Haversine + 137.5° Map & Not Supported & District Table & Not Supported & \textbf{Supported} \\
+\hline
+Youth Camp + Dynamic QR Cert & Paper Cards & Static Portal & Not Supported & \textbf{Supported} \\
+\hline
+Interactive Tamper Simulation & Not Supported & Not Supported & Not Supported & \textbf{Supported} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Observed Bottlenecks and Audit Findings}
+Empirical integration runs and static code inspection surfaced six concrete engineering nuances relevant for production hardening:
+\begin{enumerate}
+  \item \textbf{Ethers v6 Sub-250ms Burst Nonce Collisions:} Sequential API calls spaced under 250~ms during \texttt{TC-04}, \texttt{TC-07}, and \texttt{TC-09} encountered Ethers~v6 RPC provider cache hits causing \texttt{NONCE\_EXPIRED}. Non-fatal fallback handlers preserved clinical availability, while wrapping the relayer wallet in \texttt{NonceManager} resolves burst drops.
+  \item \textbf{Fallback Chain ID Alignment:} Default fallback chain strings differ when \texttt{CHAIN\_ID} is omitted (\texttt{11155111} in \texttt{donors.js} and \texttt{.env}, \texttt{5777} in \texttt{bloodUnits.js}/\texttt{verify.js}, \texttt{1337} in \texttt{hardhat.config.js}/\texttt{blockchain.js}); enforcing uniform \texttt{.env} configuration keeps off-chain and on-chain hashes consistent.
+  \item \textbf{Audit Hub Server Middleware:} While protected visually via passcode \texttt{RF2026}, \texttt{/tamper-test} and \texttt{/restore} endpoints inside \texttt{blockchain.js} omit backend \texttt{auth} + \texttt{role(['admin'])} middleware guards.
+  \item \textbf{Volatile Alert Buffer:} Watchdog alerts (\texttt{tamperAlerts}) reside in Node process memory and clear upon restart.
+  \item \textbf{FSM Transition vs. Schema Boundary:} \texttt{VALID\_TRANSITIONS} defines terminal \texttt{returned} inside \texttt{bloodUnits.js} and \texttt{TraceEvent.js}, whereas \texttt{BloodUnit.js} enumerates \texttt{collected} through \texttt{rejected}.
+  \item \textbf{Youth Camp Profile Lookup Path:} \texttt{YouthCamp.jsx} requests \texttt{GET /api/\allowbreak donors/me}, whereas \texttt{donors.js} exposes \texttt{GET /api/donors/\allowbreak me/profile}, activating manual fallback inputs cleanly.
+\end{enumerate}

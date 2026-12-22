@@ -1,0 +1,300 @@
+% ==============================================================================
+% REFERENCES (PHASE 1 REPORT BIBLIOGRAPHY - IEEE STYLE)
+% ==============================================================================
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{12}
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{References}
+
+\bibitem{ref:agrawal2023}
+Akshay Agrawal, Aks Manish Jain, Shubham Nilesh Rathod, Soham Paresh Shah, and Nidhi Yogesh Suvarna,
+``Blood Management System Using Blockchain,''
+\textit{Mapana -- Journal of Sciences}, vol. 22, Special Issue 2, pp. 349--361, 2023.
+
+\bibitem{ref:kotian2024}
+Mrunal Kotian, Tejas Raut, Pratham Malvia, Nikhil Walunj, and Manjiri Pathak,
+``Blood Chain: Blockchain Based Blood Registry and Supply System,''
+\textit{International Research Journal of Engineering and Technology (IRJET)}, vol. 11, no. 4, pp. 2023--2028, Apr. 2024.
+
+\bibitem{ref:sevinc2024}
+Arzu Sevin\c{c} and Fatih \"{O}zyurt,
+``A Blockchain-Based Blood Donation System: Enhancing Transparency, Accountability, and Sustainability in Healthcare,''
+\textit{Healthcraft Frontiers}, vol. 2, no. 3, pp. 139--149, 2024.
+
+\bibitem{ref:priya2023}
+E. Sweetline Priya and R. Priya,
+``Data Encryption of Blood-chain Data in Blockchain Network,''
+in \textit{Proc. Int. Conf. on Networking and Communications (ICNWC)}, IEEE, 2023.
+
+\bibitem{ref:anitha2025}
+Anitha P, Ganga Raghu, K. Sree Vaishnavi, Anvitha Acharya U, and Hima A. Devoor,
+``Block Chain Based Blood Donation Tracking System,''
+in \textit{Proc. Int. Conf. on Emerging Technologies in Electronics and Green Energy (ICETEG)}, IEEE, 2025.
+
+\bibitem{ref:das2020}
+Hridoy Deb Das, Rakib Ahmed, Nurunnahar Smrity, and Linta Islam,
+``BDonor: A Geo-localised Blood Donor Management System Using Mobile Crowdsourcing,''
+in \textit{Proc. IEEE Int. Conf. on Communication Systems and Network Technologies (CSNT)}, pp. 313--318, 2020.
+
+\bibitem{ref:meity}
+Government of India,
+``Blockchain for Blood Bank Management System,''
+National Blockchain Project, Ministry of Electronics and Information Technology (MeitY), India, Blockchain Blood Bank Case Study.
+
+\bibitem{ref:nakamoto2008}
+Satoshi Nakamoto,
+``Bitcoin: A Peer-to-Peer Electronic Cash System,''
+2008.
+
+\bibitem{ref:buterin2013}
+Vitalik Buterin,
+``Ethereum White Paper: A Next-Generation Smart Contract and Decentralized Application Platform,''
+2013.
+
+\bibitem{ref:swan2015}
+Melanie Swan,
+\textit{Blockchain: Blueprint for a New Economy}, 1st ed.
+Sebastopol, CA, USA: O'Reilly Media, 2015.
+
+\bibitem{ref:stallings2017}
+William Stallings,
+\textit{Cryptography and Network Security: Principles and Practice}, 7th ed.
+Pearson Education, 2017.
+
+\bibitem{ref:antonopoulos2018}
+Andreas M. Antonopoulos,
+\textit{Mastering Ethereum: Building Smart Contracts and DApps}.
+Sebastopol, CA, USA: O'Reilly Media, 2018.
+
+\end{thebibliography}
+
+% ==============================================================================
+% APPENDICES (FULL GRID TABLES MATCHING REPORT1.PDF)
+% ==============================================================================
+\appendix
+
+\chapter{Complete REST API and Smart Contract Specification}
+
+\section{RESTful API Endpoint Inventory (60 Routes)}
+Table~\ref{tab:api_spec_all} specifies all 60 Express REST endpoints mounted across \texttt{backend/src/app.js}.
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|L{1.05cm}|L{5.7cm}|L{2.15cm}|L{4.4cm}|}
+\caption{RedFlow Complete REST API Endpoints (All 60 Verified Routes)} \label{tab:api_spec_all} \\
+\hline
+\textbf{Method} & \textbf{Endpoint Route} & \textbf{Access Guard} & \textbf{Operational Functionality} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Method} & \textbf{Endpoint Route} & \textbf{Access Guard} & \textbf{Operational Functionality} \\
+\hline
+\endhead
+GET & \texttt{/api/health} & Public & Server health liveness check \\
+\hline
+POST & \texttt{/api/auth/register} & Public (\texttt{donor}) & Donor signup + Bcrypt + 24h JWT \\
+\hline
+POST & \texttt{/api/auth/login} & Public & Email/password authentication \\
+\hline
+POST & \texttt{/api/auth/google} & Public & Google OAuth 2.0 ID token sign-in \\
+\hline
+GET & \texttt{/api/auth/me} & Auth JWT & Retrieve active user profile \\
+\hline
+POST & \texttt{/api/auth/create-hospital} & Auth (\texttt{admin}) & Provision accredited hospital user \\
+\hline
+GET & \texttt{/api/auth/hospitals} & Auth (\texttt{admin}) & List registered hospital accounts \\
+\hline
+POST & \texttt{/api/donors/check-eligibility} & Auth (All roles) & 90-day interval \& flag check \\
+\hline
+POST & \texttt{/api/donors/register} & Auth (\texttt{donor}) & Create \texttt{DNRxxx} + geocode coords \\
+\hline
+GET & \texttt{/api/donors/pending} & Auth (\texttt{admin}) & Queue awaiting KYC verification \\
+\hline
+GET & \texttt{/api/donors/} & Auth (\texttt{admin}) & List all donors with filters \\
+\hline
+GET & \texttt{/api/donors/:donorId} & Auth (All roles) & Fetch single donor record \\
+\hline
+GET & \texttt{/api/donors/me/profile} & Auth (\texttt{donor}) & Donor personal clinical profile \\
+\hline
+GET & \texttt{/api/donors/me/history} & Auth (\texttt{donor}) & 4-stage live donation history \\
+\hline
+PUT & \texttt{/api/donors/:donorId/verify} & Auth (\texttt{admin}) & Compute $H_{\text{donor}}$ \& \texttt{verifyDonor} \\
+\hline
+PUT & \texttt{/api/donors/:donorId/flag} & Auth (\texttt{admin}) & Irreversible permanent safety ban \\
+\hline
+POST & \texttt{/api/blood-units/} & Auth (\texttt{admin}) & Intake pouch, +35d expiry, QR, EVM tx \\
+\hline
+GET & \texttt{/api/blood-units/} & Auth (\texttt{admin|hosp}) & Filter inventory by group/status \\
+\hline
+GET & \texttt{/api/blood-units/refresh-expiry} & Auth (\texttt{admin}) & Batch expire pouches $>$ 35 days \\
+\hline
+GET & \texttt{/api/blood-units/:unitId} & Auth (\texttt{admin|hosp}) & Single pouch metadata details \\
+\hline
+PUT & \texttt{/api/blood-units/:unitId/test-status} & Auth (\texttt{admin}) & 5-panel screening (\texttt{safe|rejected}) \\
+\hline
+PUT & \texttt{/api/blood-units/:unitId/availability} & Auth (\texttt{admin}) & FSM transition + EVM state update \\
+\hline
+GET & \texttt{/api/blood-units/:unitId/timeline} & Public & Ordered \texttt{TraceEvent} provenance \\
+\hline
+GET & \texttt{/api/verify/:unitId} & Public (Zero-Auth) & Prefix normalization + hash match \\
+\hline
+POST & \texttt{/api/requests/} & Auth (\texttt{hosp|admin}) & Submit urgent blood demand (\texttt{REQ}) \\
+\hline
+GET & \texttt{/api/requests/} & Auth (\texttt{admin|hosp}) & Priority-weighted requisition queue \\
+\hline
+GET & \texttt{/api/requests/:requestId} & Auth (\texttt{admin|hosp}) & Requisition allocation detail view \\
+\hline
+POST & \texttt{/api/requests/:requestId/match} & Auth (\texttt{admin}) & FIFO allocator + geo fallback search \\
+\hline
+POST & \texttt{/api/requests/:requestId/issue} & Auth (\texttt{admin}) & Transfusion custody issue dispatch \\
+\hline
+PUT & \texttt{/api/requests/:requestId/status} & Auth (\texttt{admin}) & Manual requisition status update \\
+\hline
+POST & \texttt{/api/donor-search/} & Public & Standard group/pincode donor filter \\
+\hline
+POST & \texttt{/api/donor-search/nearby} & Public & Haversine radius \& dispersed pins \\
+\hline
+GET & \texttt{/api/donor-search/geocode} & Public & Async Indian pincode resolution \\
+\hline
+POST & \texttt{/api/notifications/send} & Auth (\texttt{hosp|admin}) & Dispatch urgent trauma donor alert \\
+\hline
+GET & \texttt{/api/notifications/my-notifications} & Auth (\texttt{donor}) & Fetch donor inbox \& unread counter \\
+\hline
+PUT & \texttt{/api/notifications/:id/read} & Auth (\texttt{donor}) & Mark single alert notification read \\
+\hline
+PUT & \texttt{/api/notifications/mark-all-read} & Auth (\texttt{donor}) & Acknowledge all inbox alerts \\
+\hline
+GET & \texttt{/api/camps/} & Public & List camps + auto-seed GECH drive \\
+\hline
+POST & \texttt{/api/camps/} & Auth (\texttt{admin}) & Publish camp + notify active donors \\
+\hline
+PUT & \texttt{/api/camps/:id} & Auth (\texttt{admin}) & Edit camp metadata or status \\
+\hline
+DELETE & \texttt{/api/camps/:id} & Auth (\texttt{admin}) & Remove camp and registrations \\
+\hline
+POST & \texttt{/api/camps/register} & Public / Donor & 1-click RSVP issuing \texttt{CAMP-xxx} \\
+\hline
+GET & \texttt{/api/camps/stats} & Public & Aggregate camp registration counts \\
+\hline
+GET & \texttt{/api/camps/registrations} & Auth (\texttt{admin}) & Admin roster across camp drives \\
+\hline
+PUT & \texttt{/api/camps/registrations/:id/status} & Auth (\texttt{admin}) & Update \texttt{attended|donated|deferred} \\
+\hline
+GET & \texttt{/api/camps/:id} & Public & Single camp metadata \& counts \\
+\hline
+GET & \texttt{/api/dashboard/admin} & Auth (\texttt{admin}) & KPI totals, stock grid, recent txs \\
+\hline
+GET & \texttt{/api/dashboard/hospital} & Auth (\texttt{hospital}) & Hospital requests \& status counters \\
+\hline
+GET & \texttt{/api/blockchain/summary} & Hub (\texttt{RF2026}) & Live RPC block, contract \& alerts \\
+\hline
+GET & \texttt{/api/blockchain/alerts} & Hub (\texttt{RF2026}) & Active tamper discrepancy alarms \\
+\hline
+POST & \texttt{/api/blockchain/dismiss-alert/:id} & Hub (\texttt{RF2026}) & Mark specific tamper alert resolved \\
+\hline
+POST & \texttt{/api/blockchain/scan-all} & Hub (\texttt{RF2026}) & Full DB vs EVM fleet audit sweep \\
+\hline
+GET & \texttt{/api/blockchain/transactions} & Hub (\texttt{RF2026}) & Confirmed \& fallback ledger logs \\
+\hline
+GET & \texttt{/api/blockchain/verify-tx/:txHash} & Hub (\texttt{RF2026}) & Raw RPC receipt \& block lookup \\
+\hline
+GET & \texttt{/api/blockchain/records} & Hub (\texttt{RF2026}) & Index dropdown of units \& donors \\
+\hline
+GET & \texttt{/api/blockchain/verify/:recordId} & Hub (\texttt{RF2026}) & Side-by-side hash match inspector \\
+\hline
+POST & \texttt{/api/blockchain/tamper-test/:recordId} & Hub (\texttt{RF2026}) & Simulate unauthorized DB mutation \\
+\hline
+POST & \texttt{/api/blockchain/restore/:recordId} & Hub (\texttt{RF2026}) & Self-healing single-record restore \\
+\hline
+POST & \texttt{/api/blockchain/restore-all} & Hub (\texttt{RF2026}) & Restore all mismatched DB records \\
+\hline
+GET & \texttt{/api/blockchain/verification-logs} & Hub (\texttt{RF2026}) & Recent audit verification timeline \\
+\hline
+\end{longtable}
+\normalsize
+
+\section{Smart Contract Interface}
+Table~\ref{tab:contract_spec} lists every constructor, state-mutating routine, view reader, and emitted event defined in \texttt{blockchain/contracts/RedFlow.sol}.
+
+\begin{table}[H]
+\centering
+\caption{Verified \texttt{RedFlow.sol} Smart Contract Routines and EVM Events}
+\label{tab:contract_spec}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{4.8cm}|L{2.3cm}|L{6.3cm}|}
+\hline
+\textbf{Identifier / Signature} & \textbf{Kind / Guard} & \textbf{On-Chain Behavior \& Zero-PII Guarantee} \\
+\hline
+\texttt{constructor()} & Constructor & Assigns \texttt{deployer = msg.sender} as initial admin \\
+\hline
+\texttt{addAdmin(address \_admin)} & \texttt{onlyDeployer} & Authorizes institutional hospital/bank address \\
+\hline
+\texttt{verifyDonor(donorId, donorHash)} & \texttt{onlyAdmin} & Stores \texttt{bytes32} hash, emits \texttt{DonorVerified} \\
+\hline
+\texttt{flagDonor(donorId, flagStatus, reasonHash)} & \texttt{onlyAdmin} & Updates flag boolean, emits \texttt{DonorFlagged} \\
+\hline
+\texttt{addBloodUnit(unitId, unitHash, status)} & \texttt{onlyAdmin} & Anchors unique digest, emits \texttt{BloodUnitCreated} \\
+\hline
+\texttt{updateBloodUnitStatus(unitId, status, hash)} & \texttt{onlyAdmin} & Updates state \& digest, emits \texttt{BloodUnitStatusUpdated} \\
+\hline
+\texttt{getDonorHash(donorId)} & \texttt{external view} & Zero-gas read returning donor \texttt{bytes32} digest \\
+\hline
+\texttt{getBloodUnitHash(unitId)} & \texttt{external view} & Zero-gas read returning \texttt{(dataHash, status)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\chapter{System Setup, Configuration, and Deployment Manual}
+
+\section{Environment Configuration Matrix}
+Table~\ref{tab:env_vars} documents non-secret variable keys parsed across \texttt{backend/.env}, \texttt{blockchain/\allowbreak .env}, and \texttt{frontend/\allowbreak .env}.
+
+\begin{table}[H]
+\centering
+\caption{RedFlow Multi-Workspace Environment Variable Reference (Secrets Redacted)}
+\label{tab:env_vars}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{2.0cm}|L{5.5cm}|L{6.1cm}|}
+\hline
+\textbf{Workspace} & \textbf{Variable Key} & \textbf{Purpose / Expected Format} \\
+\hline
+\multirow{7}{*}{Backend} & \texttt{PORT} & Express HTTP port (default \texttt{5000}) \\
+\cline{2-3}
+ & \texttt{MONGO\_URI} & MongoDB Atlas SRV or local DB URI \\
+\cline{2-3}
+ & \texttt{JWT\_SECRET} & Secret key signing 24h Bearer JWT tokens \\
+\cline{2-3}
+ & \texttt{BLOCKCHAIN\_RPC\_URL}, \texttt{GANACHE\_RPC} & EVM JSON-RPC endpoint URL \\
+\cline{2-3}
+ & \texttt{CONTRACT\_ADDRESS} & Deployed \texttt{RedFlow.sol} hex address \\
+\cline{2-3}
+ & \texttt{ADMIN\_PRIVATE\_KEY}, \newline \texttt{ADMIN\_WALLET\_ADDRESS} & Relayer signing key \& wallet address \\
+\cline{2-3}
+ & \texttt{CHAIN\_ID}, \texttt{GOOGLE\_CLIENT\_ID}, \texttt{GOOGLE\_CLIENT\_SECRET} & Active Chain ID \& Google OAuth credentials \\
+\hline
+\multirow{3}{*}{Blockchain} & \texttt{PRIVATE\_KEY} & Deployer ECDSA key for Hardhat \\
+\cline{2-3}
+ & \texttt{GANACHE\_RPC}, \texttt{SEPOLIA\_RPC}, \texttt{AMOY\_RPC} & Target network RPC endpoints \\
+\cline{2-3}
+ & \texttt{CHAIN\_ID}, \texttt{CONTRACT\_ADDRESS} & Target Chain ID \& deployed artifact address \\
+\hline
+\multirow{3}{*}{Frontend} & \texttt{VITE\_API} & API URL or \texttt{/api} proxy base \\
+\cline{2-3}
+ & \texttt{VITE\_CONTRACT\_ADDRESS}, \texttt{VITE\_ADMIN\_ADDRESS} & Telemetry labels displayed in Admin UI \\
+\cline{2-3}
+ & \texttt{VITE\_CHAIN\_ID}, \texttt{VITE\_GOOGLE\_CLIENT\_ID} & Client hash chain ID \& Google One-Tap ID \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Build, Seeding, and Deployment Procedure}
+Verified monorepo commands executed from repository root:
+\begin{enumerate}
+  \item \textbf{Install Workspace Dependencies:} Run \texttt{npm install} in repository root across \texttt{backend}, \texttt{blockchain}, and \texttt{frontend}.
+  \item \textbf{Compile and Deploy Smart Contract:} Run \texttt{npm run compile:contracts} followed by \texttt{npm run deploy:contracts} against Ganache or Sepolia RPCs.
+  \item \textbf{Seed Initial Clinical Dataset:} Execute \texttt{npm run seed} (\texttt{backend/src/seed.js}) to initialize 1 SMPS Admin (\texttt{smps@redflow.com}), 3 Hospitals, 15 Donors, 15 Blood Units, and 5 Emergency Requisitions.
+  \item \textbf{Launch Full-Stack Development Environment:} Run \texttt{npm run dev} to start Express API (port 5000) and Vite React SPA (port 5173 with \texttt{/api} proxy) concurrently.
+  \item \textbf{Production Static SPA Routing (\texttt{vercel.json}):} Frontend builds via \texttt{vite build} with SPA fallback rewrites forwarding all QR verification URLs (\texttt{/verify/:unitId}) directly to \texttt{/index.html}.
+\end{enumerate}

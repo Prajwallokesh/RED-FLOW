@@ -1,0 +1,101 @@
+\chapter{LITERATURE SURVEY}
+
+\section{Review of Research Papers}
+Literature survey is an important phase in the development of healthcare management systems as it provides a detailed understanding of existing technologies, methodologies, architectural frameworks, operational limitations, and research contributions related to blood bank management and blockchain-enabled healthcare systems.
+
+Traditional blood management systems mainly rely on centralized database architectures and manual verification mechanisms, which introduce several operational limitations such as poor donor verification, lack of transparency, delayed emergency donor identification, inadequate blood traceability, and increased risk of healthcare data tampering.
+
+To overcome these limitations, foundational decentralized ledger designs~\cite{ref:nakamoto2008,ref:swan2015}, Turing-complete Ethereum smart contracts~\cite{ref:buterin2013,ref:antonopoulos2018}, and modern cryptographic primitives~\cite{ref:stallings2017} have enabled researchers to propose blockchain-enabled blood donation systems integrating smart contracts, Hyperledger Fabric, QR code verification, encrypted healthcare transaction management, and geolocation-based donor identification mechanisms.
+
+The following research papers from Phase~I were studied for the development of the proposed RedFlow system.
+
+\subsection{Blockchain-Based Blood Management Framework}
+Akshay Agrawal et~al.~\cite{ref:agrawal2023} presented a blockchain-based blood management system for improving transparency, accountability, and traceability within blood donation ecosystems. The proposed framework utilizes blockchain-enabled smart contracts for automating donor registration, blood inventory updates, blood request handling, and healthcare transaction validation.
+
+The system securely stores donor details and blood transaction history within immutable blockchain ledgers, thereby reducing risks associated with centralized healthcare databases and unauthorized healthcare data modification. The framework improves decentralized healthcare transaction management and enhances operational trust among blood banks, donors, and hospitals. However, the proposed system does not support QR-based blood verification, geolocation-enabled donor identification, encrypted healthcare transaction management, or advanced scalability optimization mechanisms.
+
+\subsection{Blood Chain: Registry and Supply Chain Traceability}
+Mrunal Kotian et~al.~\cite{ref:kotian2024} proposed a blockchain-enabled blood registry and supply chain management framework called \textit{Blood Chain}. The proposed system focuses on improving blood traceability and preventing fraudulent healthcare activities using immutable blockchain records and smart contract automation.
+
+The architecture implements QR code-based blood packet verification and algorithms for identifying optimal blood banks based on geographic proximity and blood availability. The framework improves transparency, accountability, and blood supply chain monitoring through decentralized ledger mechanisms. However, the system experiences high infrastructure deployment complexity, blockchain transaction overhead, limited healthcare data privacy protection mechanisms, and scalability challenges during large-scale deployment environments.
+
+\subsection{Ethereum-Based Blood Donation Accountability}
+Arzu Sevin\c{c} and Fatih \"{O}zyurt~\cite{ref:sevinc2024} proposed a blockchain-based blood donation management framework utilizing Ethereum blockchain and decentralized ledger technology for secure healthcare transaction processing. The system automates donor verification and blood donation workflows using smart contracts while maintaining immutable healthcare records.
+
+The proposed architecture improves operational transparency, donor-recipient trust, accountability, and sustainability within blood donation ecosystems. Blockchain integration improves secure healthcare transaction management and prevents unauthorized healthcare record modification. However, the proposed framework involves high energy consumption, increased infrastructure deployment cost, limited practical implementation analysis, and absence of emergency donor matching mechanisms.
+
+\subsection{AES-Encrypted Hyperledger Blood-Chain Data Security}
+E. Sweetline Priya and R. Priya~\cite{ref:priya2023} presented the design and implementation of a blockchain-based blood donation and transfusion management system integrating Advanced Encryption Standard (AES) encryption with Hyperledger Fabric architecture. The proposed framework improves healthcare data confidentiality and secure transaction processing through encrypted blockchain transactions.
+
+Sensitive donor and patient information is encrypted before blockchain transaction processing, thereby improving healthcare data privacy, confidentiality, and integrity. The authors evaluated encryption and decryption performance using Hyperledger Caliper benchmarking tools. While the framework protects confidential healthcare records from unauthorized access, the system introduces computational overhead due to encryption operations, complex encryption processing mechanisms, limited emergency response optimization, and lacks geolocation-based donor identification features.
+
+\subsection{Ethereum Smart Contracts, QR Tracking, and Geolocation}
+Anitha P et~al.~\cite{ref:anitha2025} proposed a blockchain-based blood donation tracking system using Ethereum smart contracts, QR code verification, and geolocation services for secure donor-recipient management. The proposed system maintains decentralized donor registration records and improves transparency in healthcare transaction processing using blockchain technology.
+
+The architecture generates QR codes for blood packets to improve blood traceability and blood verification processes, while geolocation services are used to identify nearby donors during emergency situations, reducing response time and improving blood availability management. However, the system suffers from Ethereum gas fee overhead, blockchain scalability limitations, dependency on continuous internet connectivity, and complex healthcare infrastructure integration.
+
+\subsection{BDonor: Geo-Localised Mobile Crowdsourcing}
+Hridoy Deb Das et~al.~\cite{ref:das2020} proposed \textit{BDonor}, a geo-localised blood donor management system using GPS technology and mobile crowdsourcing techniques for identifying nearby blood donors during emergency situations. The proposed architecture supports real-time donor identification based on blood group compatibility and geographic location.
+
+The framework improves donor communication and reduces donor search time through mobile-enabled emergency donor management mechanisms, allowing requesters to locate donors within nearby areas and enhancing emergency response efficiency. However, the system does not provide blockchain integration, immutable healthcare transaction storage, secure donor verification mechanisms, or advanced healthcare transaction security features.
+
+\subsection{Government of India Blockchain Blood Bank Case Study}
+The Government of India Blockchain Initiative under the Ministry of Electronics and Information Technology (MeitY)~\cite{ref:meity} proposed a decentralized healthcare transaction architecture for secure blood supply chain management and tamper-resistant healthcare record maintenance. The framework focuses on blockchain-based donor verification, transparent blood inventory tracking, immutable healthcare transaction storage, and secure blood supply chain monitoring.
+
+The framework validates the practical applicability of blockchain technology within national healthcare infrastructure and improves operational transparency and accountability. However, it requires complex healthcare integration, high infrastructure deployment cost, and lacks detailed scalability analysis for nationwide deployment environments.
+
+\section{Existing Systems and Limitations}
+Existing blood bank management systems primarily utilize centralized database architectures and traditional healthcare transaction management systems. These systems suffer from several technical and operational limitations that reduce transparency, traceability, efficiency, and security within blood supply chain operations.
+
+Most existing systems lack secure donor verification mechanisms and rely heavily on manual verification procedures, increasing the possibility of duplicate donor registrations, inaccurate donor eligibility validation, unauthorized healthcare transaction modifications, and inefficient blood inventory monitoring. Conventional systems also fail to provide immutable healthcare transaction storage, making blood traceability and donor verification difficult during emergency situations while delaying urgent donor identification. Furthermore, existing solutions generally lack QR code-based blood packet verification, geolocation-enabled donor identification, and decentralized encrypted data custody.
+
+\noindent\textbf{Major Limitations of Existing Systems:}
+\begin{itemize}
+  \item Lack of secure donor verification frameworks.
+  \item Absence of immutable healthcare transaction storage.
+  \item Inadequate blood traceability mechanisms.
+  \item Delayed emergency donor identification.
+  \item Poor blood inventory monitoring systems.
+  \item Increased risk of unauthorized data modification.
+  \item Lack of QR-based blood packet verification.
+  \item No infectious donor identification systems.
+  \item Weak healthcare data confidentiality protection.
+  \item Absence of decentralized healthcare transaction management.
+\end{itemize}
+
+These limitations indicate the necessity for a secure, transparent, decentralized, and blockchain-enabled blood management ecosystem capable of improving donor verification, blood traceability, emergency response efficiency, and healthcare transaction security.
+
+\section{Comparison Table}
+Table~\ref{tab:lit_survey} presents the structured comparative evaluation of the seven reviewed Phase~I research works, contrasting technologies, major features, and architectural limitations.
+
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|C{0.9cm}|L{3.1cm}|L{2.4cm}|L{3.4cm}|L{3.5cm}|}
+\caption{Comparison of Research Works Reviewed in Phase~I} \label{tab:lit_survey} \\
+\hline
+\textbf{Ref No.} & \textbf{Research Paper} & \textbf{Technologies Used} & \textbf{Major Features} & \textbf{Limitations} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Ref No.} & \textbf{Research Paper} & \textbf{Technologies Used} & \textbf{Major Features} & \textbf{Limitations} \\
+\hline
+\endhead
+\cite{ref:agrawal2023} & \textit{Blood Management System Using Blockchain} & Blockchain, Smart Contracts & Decentralized donor management, secure healthcare transaction storage, blood inventory monitoring & No QR verification, no geolocation-based donor identification, lacks encrypted transaction management \\
+\hline
+\cite{ref:kotian2024} & \textit{Blood Chain: Blockchain Based Blood Registry and Supply System} & Blockchain, Smart Contracts, QR Verification & Blood traceability, decentralized blood registry, QR-based verification, blood request management & High infrastructure complexity, scalability issues, limited privacy protection \\
+\hline
+\cite{ref:sevinc2024} & \textit{A Blockchain-Based Blood Donation System: Enhancing Transparency, Accountability, and Sustainability in Healthcare} & Ethereum Blockchain, Smart Contracts & Transparent healthcare transaction management, immutable donor records, decentralized architecture & High energy consumption, expensive infrastructure, lacks emergency donor matching \\
+\hline
+\cite{ref:priya2023} & \textit{Data Encryption of Blood-chain Data in Blockchain Network} & Hyperledger Fabric, AES Encryption, Blockchain & Encrypted healthcare transaction management, secure donor data storage, blockchain-based confidentiality protection & Computational overhead, complex encryption processing, no geolocation-based donor search \\
+\hline
+\cite{ref:anitha2025} & \textit{Block Chain Based Blood Donation Tracking System} & Ethereum, Smart Contracts, QR Code, Geolocation Services & QR-based blood tracking, blockchain transaction management, nearby donor identification & Ethereum gas fee overhead, internet dependency, blockchain scalability limitations \\
+\hline
+\cite{ref:das2020} & \textit{BDonor: A Geo-localised Blood Donor Management System Using Mobile Crowdsourcing} & GPS, Mobile Crowdsourcing, Geolocation Services & Real-time nearby donor identification, emergency blood request handling & No blockchain integration, weak healthcare transaction security, lacks immutable records \\
+\hline
+\cite{ref:meity} & \textit{Government Blockchain Blood Bank Case Study} & Blockchain Framework, Decentralized Architecture & Secure healthcare transaction management, transparent blood inventory tracking, tamper-resistant records & High deployment cost, complex healthcare integration, limited scalability analysis \\
+\hline
+\end{longtable}
+\normalsize
+
+\section{Research Gap Synthesis and Strategic Positioning of RedFlow}
+Building directly on the Phase~I findings in Table~\ref{tab:lit_survey}, RedFlow addresses all identified gaps in one unified full-stack architecture: confining sensitive clinical PII strictly off-chain in MongoDB while anchoring Keccak-256 digests on-chain (\texttt{RedFlow.sol}), enforcing automated 9-question MoHFW screening, 90-day physiological donor recovery locks, and 35-day CPDA-1 FIFO expiry selection, ranking nearby donors via Indian pincode Haversine geolocation and Golden-Angle marker dispersion, issuing dynamic QR appreciation certificates and Youth Camp tokens, and providing zero-auth public QR verification alongside a key-gated Watchdog Audit Hub.
